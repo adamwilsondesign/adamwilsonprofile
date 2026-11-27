@@ -21,6 +21,7 @@ const current = ref(0)
 const item = computed(() => work[current.value]!)
 const active = computed(() => visible.value)
 let animating = false
+let openTl: gsap.core.Timeline | null = null
 
 useFocusTrap(root, active, () => close(), () => closeBtn.value)
 
@@ -54,7 +55,7 @@ async function open(index: number) {
   tile.style.visibility = 'hidden'
   gsap.set(fade, { opacity: 0 })
   Flip.fit(media.value, tile, { scale: true })
-  gsap
+  openTl = gsap
     .timeline({ onComplete: () => (animating = false) })
     .fromTo(backdrop.value, { clipPath: insetFrom(r) }, { clipPath: insetFrom(r, Math.max(30, r.width * 0.22)), duration: 0.35, ease: 'expo.out' })
     .to(backdrop.value, { clipPath: 'inset(0px 0px 0px 0px)', duration: 0.8, ease: EASE })
@@ -63,7 +64,13 @@ async function open(index: number) {
 }
 
 function close() {
-  if (!visible.value || animating) return
+  if (!visible.value) return
+  // Escape always works: fast-forward an opening that's still running
+  if (openTl?.isActive()) {
+    openTl.progress(1)
+    animating = false
+  }
+  if (animating) return
   const tile = tileMedia(current.value)
   const done = () => {
     document.querySelectorAll<HTMLElement>('.tile__media').forEach((t) => (t.style.visibility = ''))
@@ -125,6 +132,7 @@ watch(
   (i) => {
     if (i !== null && !visible.value) open(i)
   },
+  { immediate: true },
 )
 </script>
 

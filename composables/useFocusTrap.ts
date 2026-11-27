@@ -44,6 +44,14 @@ export function useFocusTrap(
     }
   }
 
+  function restore() {
+    const el = previous
+    previous = null
+    document.removeEventListener('keydown', onKey, true)
+    // After the overlay's DOM and the opener's visibility have updated
+    if (el) requestAnimationFrame(() => el.isConnected && el.focus({ preventScroll: true }))
+  }
+
   watch(active, async (on) => {
     if (on) {
       previous = document.activeElement as HTMLElement | null
@@ -51,11 +59,10 @@ export function useFocusTrap(
       await nextTick()
       ;(initial?.() ?? focusables()[0] ?? el.value)?.focus({ preventScroll: true })
     } else {
-      document.removeEventListener('keydown', onKey, true)
-      previous?.focus({ preventScroll: true })
-      previous = null
+      restore()
     }
   })
 
-  onBeforeUnmount(() => document.removeEventListener('keydown', onKey, true))
+  // Overlays can unmount in the same tick they close
+  onBeforeUnmount(restore)
 }

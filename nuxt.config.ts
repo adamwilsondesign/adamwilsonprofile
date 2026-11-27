@@ -18,7 +18,7 @@ export default defineNuxtConfig({
     ],
   },
 
-  image: { quality: 80, formats: ['avif', 'webp'] },
+  image: { quality: 80, format: ['avif', 'webp'] },
 
   runtimeConfig: {
     // Server-only. Read from RESEND_API_KEY / CONTACT_TO_EMAIL / CONTACT_FROM_EMAIL at runtime.
@@ -39,7 +39,9 @@ export default defineNuxtConfig({
     },
   },
 
-  // Vercel is auto-detected by Nitro at build time; force it with NITRO_PRESET=vercel.
-  nitro: { preset: process.env.NITRO_PRESET || undefined },
+  // Nitro auto-detects Vercel at build time (vercel preset); NITRO_PRESET overrides.
+  // Pre-compressed static assets. Cast: Nuxt's schema only knows Nitro's full
+  // config type when the Nitro type registry is loaded, which nuxt.config isn't.
+  nitro: { compressPublicAssets: { gzip: true, brotli: true } } as Record<string, unknown>,
   typescript: { strict: true },
 })

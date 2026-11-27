@@ -173,3 +173,35 @@ i {
     transition-duration: 0.01ms !important;
   }
 }
+
+/*
+ * Vertical flow on wide screens (tablets, and desktops that prefer reduced
+ * motion): a centred reading column, while page backgrounds stay full-bleed
+ * so the surface/crew registers still read as bands.
+ */
+@media (min-width: 768px) {
+  html:not(.is-h) .pg,
+  html:not(.is-h) .intro,
+  html:not(.is-h) .connect {
+    padding-inline: max(24px, calc((100vw - 760px) / 2));
+  }
+  html:not(.is-h) .pg--media {
+    padding: 0;
+  }
+  html:not(.is-h) .pg-media__frame {
+    aspect-ratio: 16 / 9;
+  }
+  html:not(.is-h) .pg--media.is-narrow .pg-media__frame {
+    width: 100%;
+  }
+  html:not(.is-h) .intro__title {
+    font-size: calc(var(--tsm) * 1.6px);
+  }
+  html:not(.is-h) .connect__title {
+    font-size: 180px;
+  }
+  html:not(.is-h) .gallery__heading,
+  html:not(.is-h) .gallery__grid {
+    padding-inline: max(24px, calc((100vw - 760px) / 2));
+  }
+}

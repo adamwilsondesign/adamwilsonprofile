@@ -3,7 +3,7 @@
  * Short form for one contact path, in a drawer from the right edge.
  * Fields come from content/config.ts. Posts to /api/contact (Resend).
  */
-import { computed, nextTick, reactive, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { gsap } from 'gsap'
 import { contactPaths, type ContactPath } from '~/content/config'
 
@@ -12,11 +12,11 @@ const root = ref<HTMLElement | null>(null)
 const panel = ref<HTMLElement | null>(null)
 const visible = ref(false)
 const path = ref<ContactPath | null>(null)
-const values = reactive<Record<string, string>>({})
+const values = ref<Record<string, string>>({})
 const honeypot = ref('')
 const status = ref<'idle' | 'sending' | 'sent' | 'error'>('idle')
 const errorMsg = ref('')
-const fieldErrors = reactive<Record<string, string>>({})
+const fieldErrors = ref<Record<string, string>>({})
 const active = computed(() => visible.value)
 
 useFocusTrap(root, active, () => close(), () => panel.value?.querySelector<HTMLElement>('input, textarea'))
@@ -25,9 +25,8 @@ async function open(id: string) {
   const p = contactPaths.find((c) => c.id === id)
   if (!p) return
   path.value = p
-  Object.keys(values).forEach((k) => delete values[k])
-  Object.keys(fieldErrors).forEach((k) => delete fieldErrors[k])
-  p.fields.forEach((f) => (values[f.name] = ''))
+  values.value = Object.fromEntries(p.fields.map((f) => [f.name, '']))
+  fieldErrors.value = {}
   status.value = 'idle'
   errorMsg.value = ''
   visible.value = true
@@ -54,13 +53,14 @@ function close() {
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function validate(): boolean {
-  Object.keys(fieldErrors).forEach((k) => delete fieldErrors[k])
+  const errors: Record<string, string> = {}
   for (const f of path.value?.fields ?? []) {
-    const v = (values[f.name] ?? '').trim()
-    if (f.required && !v) fieldErrors[f.name] = `${f.label} is required.`
-    else if (f.type === 'email' && v && !EMAIL.test(v)) fieldErrors[f.name] = 'Enter a valid email address.'
+    const v = (values.value[f.name] ?? '').trim()
+    if (f.required && !v) errors[f.name] = `${f.label} is required.`
+    else if (f.type === 'email' && v && !EMAIL.test(v)) errors[f.name] = 'Enter a valid email address.'
   }
-  const first = Object.keys(fieldErrors)[0]
+  fieldErrors.value = errors
+  const first = Object.keys(errors)[0]
   if (first) document.getElementById(`f-${first}`)?.focus()
   return !first
 }
@@ -72,7 +72,7 @@ async function submit() {
   try {
     await $fetch('/api/contact', {
       method: 'POST',
-      body: { path: path.value.id, fields: { ...values }, website: honeypot.value },
+      body: { path: path.value.id, fields: { ...values.value }, website: honeypot.value },
     })
     status.value = 'sent'
     await nextTick()
@@ -90,6 +90,7 @@ watch(
   (id) => {
     if (id && !visible.value) open(id)
   },
+  { immediate: true },
 )
 </script>
 

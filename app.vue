@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { gsap } from 'gsap'
 import { chapters } from '~/content/chapters'
 import { site } from '~/content/config'
@@ -8,6 +8,14 @@ import { initReveals, initParallax } from '~/composables/useReveal'
 const config = useRuntimeConfig()
 const book = useBook()
 const header = ref<{ setWindow: (l: number, r: number) => void } | null>(null)
+// Overlays load on first use; each stays mounted until its close animation ends
+const menuMounted = ref(false)
+watch(
+  () => book.state.menuOpen,
+  (on) => {
+    if (on) menuMounted.value = true
+  },
+)
 
 // Set the layout mode and loading state before first paint (no layout flash).
 useHead({
@@ -57,7 +65,7 @@ onMounted(async () => {
     <AppCursor />
     <SiteHeader ref="header" />
     <SpineBands @window="(l, r) => header?.setWindow(l, r)" />
-    <MenuOverlay />
+    <LazyMenuOverlay v-if="menuMounted" />
 
     <main id="main" class="track" tabindex="-1">
       <HeroSection />
@@ -65,8 +73,8 @@ onMounted(async () => {
       <ConnectSection :index="chapters.length" />
     </main>
 
-    <WorkLightbox />
-    <ContactDrawer />
+    <LazyWorkLightbox v-if="book.state.galleryIndex !== null" />
+    <LazyContactDrawer v-if="book.state.contactPath !== null" />
   </div>
 </template>
 

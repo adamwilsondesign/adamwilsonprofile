@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * "The work": the click-to-expand grid (the slot Root Food uses for dishes).
- * Desktop: three columns of square tiles that drift vertically at different
- * speeds as the book scrolls, so every tile passes through view.
+ * Desktop: three columns of square tiles that drift vertically, each in turn,
+ * as the book scrolls, so every tile passes through view.
  * Mobile: a horizontal swipe strip.
  * Clicking a tile opens WorkLightbox, which FLIPs from the tile.
  */
@@ -22,12 +22,15 @@ const columns = computed(() => {
   return out
 })
 
-// Column travel (in px at the reference size): start below, end above
-const TRAVEL = [
-  [120, -1150],
-  [520, -880],
-  [-40, -1250],
-]
+/*
+ * Each column drifts only while it sits in the open window between the spine
+ * stacks (its left edge at 62% → its right edge at 40% of the viewport), from "first tile in view" to "last tile
+ * in view". So any scroll position inside a column's range shows that column,
+ * and keyboard focus can always land on a visible tile.
+ * START_Y staggers the columns for the reference's offset-rows look.
+ */
+const START_Y = [120, 330, 40]
+const ranges: { from: number; to: number }[] = []
 const tweens: gsap.core.Tween[] = []
 
 function setup() {
@@ -35,24 +38,28 @@ function setup() {
     t.scrollTrigger?.kill()
     t.kill()
   })
+  ranges.length = 0
   cols.value.forEach((c) => gsap.set(c, { clearProps: 'transform' }))
   if (book.state.mode !== 'h' || !root.value) return
   const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--band')) / 80 || 1
+  const H = window.innerHeight
   cols.value.forEach((col, i) => {
-    const [from, to] = TRAVEL[i]!
+    const from = START_Y[i]! * u
+    const to = Math.min(from, H - col.offsetHeight - 110 * u)
+    ranges.push({ from, to })
     tweens.push(
       gsap.fromTo(
         col,
-        { y: from * u },
+        { y: from },
         {
-          y: to * u,
+          y: to,
           ease: 'none',
           scrollTrigger: {
-            trigger: root.value,
+            trigger: col,
             horizontal: true,
-            start: 'left right',
-            end: 'right left',
-            scrub: book.state.reduced ? false : 0.6,
+            start: 'left 62%',
+            end: 'right 40%',
+            scrub: 0.6,
           },
         },
       ),
@@ -60,26 +67,20 @@ function setup() {
   })
 }
 
-/** Keyboard: bring a focused tile into view by scrolling the book to the right progress. */
+/** Keyboard: scroll the book to the point where the focused tile is centred. */
 function onFocus(e: FocusEvent) {
   const lenis = book.lenis()
   const tile = (e.target as HTMLElement).closest<HTMLElement>('[data-work-tile]')
-  if (book.state.mode !== 'h' || !lenis || !tile || !root.value) return
-  const colIndex = Number(tile.dataset.col)
-  const tween = tweens[colIndex]
-  const st = tween?.scrollTrigger
-  if (!tween || !st) return
-  const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--band')) / 80 || 1
-  const [from, to] = TRAVEL[colIndex]!.map((v) => v * u) as [number, number]
-  const top = tile.offsetTop
-  const want = window.innerHeight / 2 - tile.offsetHeight / 2 - top
-  const p = Math.min(1, Math.max(0, (want - from) / (to - from)))
-  let target = st.start + p * (st.end - st.start)
-  // keep the panel itself on screen
-  const r = root.value.getBoundingClientRect()
-  const panelLeft = lenis.scroll + r.left
-  target = Math.min(Math.max(target, panelLeft - window.innerWidth * 0.55), panelLeft - window.innerWidth * 0.05)
-  lenis.scrollTo(target, { duration: 0.7 })
+  if (book.state.mode !== 'h' || !lenis || !tile) return
+  const c = Number(tile.dataset.col)
+  const st = tweens[c]?.scrollTrigger
+  const range = ranges[c]
+  if (!st || !range) return
+  // offsetTop is untransformed, i.e. the tile's position at y = 0
+  const want = window.innerHeight / 2 - tile.offsetHeight / 2 - tile.offsetTop
+  const p = Math.min(1, Math.max(0, (want - range.from) / (range.to - range.from)))
+  lenis.scrollTo(window.scrollX, { immediate: true, force: true }) // sync after any native focus jump
+  lenis.scrollTo(st.start + p * (st.end - st.start), { duration: 0.7, force: true })
 }
 
 function open(index: number) {
@@ -170,7 +171,10 @@ onBeforeUnmount(() => {
 }
 .tile__back {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  aspect-ratio: 1;
   background: var(--ink-deep);
   transform: scale(0.9);
   opacity: 0;
@@ -219,9 +223,11 @@ html.is-h .gallery {
 html.is-h .gallery__heading {
   position: absolute;
   top: calc(95 * var(--u));
-  left: calc(99 * var(--u));
+  left: calc(40 * var(--u));
   z-index: 2;
   padding: 0;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
 }
 html.is-h .gallery__hint {
   display: block;

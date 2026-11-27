@@ -90,6 +90,7 @@ function goTo(id: string) {
 watch(
   () => book.state.menuOpen,
   (on) => (on ? open() : close()),
+  { immediate: true },
 )
 </script>
 
@@ -107,7 +108,7 @@ watch(
     <button ref="closeBtn" type="button" class="menu__close label" data-menu-in @click="close()">Close</button>
     <nav aria-label="Chapters">
       <ol class="menu__cols">
-        <li v-for="(s, i) in allSpines" :key="s.id" ref="cols" class="menu__col" :class="`r-${s.register}`">
+        <li v-for="s in allSpines" :key="s.id" ref="cols" class="menu__col" :class="`r-${s.register}`">
           <a :href="`#${s.id}`" class="menu__link" :data-cursor="s.name" @click.prevent="goTo(s.id)">
             <span class="label menu__n" data-menu-in>{{ s.number }}</span>
             <span class="label menu__name" data-menu-in>{{ s.name }}</span>

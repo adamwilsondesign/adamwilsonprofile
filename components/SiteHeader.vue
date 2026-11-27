@@ -109,8 +109,13 @@ onBeforeUnmount(() => offs.forEach((f) => f()))
   transition: opacity var(--dur-fast);
 }
 .site-header.is-hidden {
+  /* opacity only: visibility:hidden would blur the Menu button, and focus
+     must be able to return to it when the menu closes */
   opacity: 0;
-  visibility: hidden;
+  pointer-events: none;
+}
+.site-header.is-hidden .hbtn {
+  pointer-events: none;
 }
 .hbtn {
   pointer-events: auto;

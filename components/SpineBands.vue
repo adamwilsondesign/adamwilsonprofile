@@ -58,13 +58,15 @@ onBeforeUnmount(() => {
 <template>
   <nav class="spines" aria-label="Chapters" data-fixed-ui>
     <a
-      v-for="(s, i) in allSpines"
+      v-for="s in allSpines"
       :key="s.id"
       ref="els"
       :href="`#${s.id}`"
       class="spine label"
       :class="`r-${s.register}`"
       :data-cursor="s.name"
+      :tabindex="s.id === 'connect' ? -1 : undefined"
+      :aria-hidden="s.id === 'connect' ? 'true' : undefined"
       @click.prevent="book.go(s.id)"
     >
       <span class="spine__n">{{ s.number }}</span>

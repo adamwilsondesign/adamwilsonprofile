@@ -134,10 +134,12 @@ function onFocusIn(e: FocusEvent) {
   const r = el.getBoundingClientRect()
   const band = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--band')) || 80
   const W = window.innerWidth
-  // Undo any native focus scroll jump, then glide to a comfortable spot.
+  // The browser may already have jumped natively to the element, so measure
+  // from the live scroll position (Lenis catches up a frame later).
   if (r.left < band * 5 || r.right > W - band * 4) {
-    const dest = lenis.scroll + r.left - W * 0.4
-    lenis.scrollTo(Math.max(0, Math.min(dest, lenis.limit)), { duration: 0.6 })
+    const dest = window.scrollX + r.left - W * 0.4
+    lenis.scrollTo(window.scrollX, { immediate: true, force: true })
+    lenis.scrollTo(Math.max(0, Math.min(dest, lenis.limit)), { duration: 0.6, force: true })
   }
 }
 
