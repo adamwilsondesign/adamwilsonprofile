@@ -123,6 +123,9 @@ onBeforeUnmount(() => {
             <span class="tile__text" aria-hidden="true">
               <span class="tile__title">{{ item.title }}</span>
               <span class="tile__meta label">{{ item.meta }}<template v-if="item.year"> · {{ item.year }}</template></span>
+              <span v-if="item.logos" class="tile__logos">
+                <LogoMark v-for="l in item.logos" :key="l" :slug="l" :size="26" />
+              </span>
             </span>
           </button>
         </li>
@@ -212,6 +215,13 @@ onBeforeUnmount(() => {
 }
 .tile__meta {
   color: var(--muted);
+}
+.tile__logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 4px;
 }
 
 /* ----- desktop book: drifting three-column grid ----- */

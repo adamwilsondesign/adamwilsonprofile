@@ -16,6 +16,9 @@ This round favours fidelity to Root Food's patterns. Everything below is either 
 | 8 | Preloader | Kept, and it **deliberately holds** (`site.loaderHoldMs`, 1.8s) before lifting like a page turn | Adam asked for a moment to breathe before the page begins. It's server-rendered so it covers the first paint, and it's skipped entirely without JS. |
 | 9 | Custom cursor: dot plus label | Kept: dot plus label, **fine pointers only**, off under reduced motion, and the native cursor stays visible | It's an accent, not a replacement, so pointer accessibility isn't affected. |
 | 10 | Hidden scrollbar | Kept hidden in the horizontal book | The spines act as the progress indicator, as on the reference. |
+| 12 | Spines and the menu are cream bands with a hairline rule | **Cookbook spines**: each chapter is bound in its own cloth (linen, terracotta, black, olive, oxblood) with foil titles, gilt head and foot rules, a numbered roundel, the author's name and an AW imprint. The menu is a shelf of the same books at slightly different heights, and books lift on hover. | Adam asked for the spines to look like a row of cookbooks. Bindings are data in `content/chapters.ts`. |
+| 13 | Hover images on bands (cursor-following thumbnail) | Same: a cursor-following chapter image on spine and menu-book hover, clipping open as it settles from 1.5× | This was missing from the first round. |
+| 14 | — | **Client logos** beside every passage that names clients, all one ink via CSS masks | Adam asked for this. The copy is untouched; the logos sit beside it as credit grids and on work tiles. |
 | 11 | `--surface-muted` was `#8C857A` in the brief | `#6B6459` | The original is 3.4:1 on paper, which fails WCAG AA for small text. The new value is about 5.1:1. |
 
 ## Tradeoffs (brief §11)
@@ -75,3 +78,16 @@ Detail: FCP 1.5s, LCP 1.8s, TBT about 40ms, CLS 0.002. Speed Index is about 5.8s
 Without compression (plain `node .output/server/index.mjs`), Performance drops to about 88.
 
 The overlays (menu, lightbox, drawer) load on first use.
+
+## Logo sourcing
+
+There are 36 logos. Sources are recorded per logo in `content/logos.ts`:
+
+- **Simple Icons (CC0), 20 logos.** Single-colour by design. OpenAI, Amazon and Cognizant came from older Simple Icons releases.
+- **Wikimedia Commons, 5 logos.** Bloomberg, NYSE, Disney, Olympics, and Lululemon (re-traced from a broken PDF-converted file).
+- **Official websites, 5 logos.** Antler, The Art Institutes (standing in for Vancouver Art Institute), Li & Fung, Tufts and VFS.
+- **Typeset stand-ins, 6 logos (`TODO: Adam`).** Techstars, Atimi, Headstream, RTFKT, UBC and Jungle Scout had no vector I could reach. Jungle Scout's site now shows a "Cobalt" rebrand, which I didn't want to guess at. Swap in official SVGs when you have them.
+
+Every file was normalised the same way: one ink, white artwork inside coloured badges converted to cut-outs (in paint order), and the viewBox cropped to the artwork. Rows size logos by optical area, so wide wordmarks and square marks carry similar weight.
+
+These are third-party trademarks shown to credit clients and partners. Check each brand's usage guidelines before launch.

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 /**
- * The menu is the spines, opened: on desktop each column grows out of its
- * spine's current position to a fifth of the screen and shows its number,
- * a giant chapter title and a thumbnail. Mobile: stacked rows.
+ * The menu is a shelf of cookbooks: the page spines, opened. On desktop each
+ * book grows out of its spine's current position to a fifth of the screen,
+ * standing at a slightly different height on a dark ground; hovering a book
+ * lifts it and shows the chapter's image at the cursor (HoverThumb).
+ * Mobile: the same books, lying in a stack.
  * Dialog semantics, focus trap, Escape closes, scroll is locked while open.
  */
 import { computed, nextTick, ref, watch } from 'vue'
@@ -19,11 +21,13 @@ let busy = false
 
 useFocusTrap(root, active, () => close(), () => closeBtn.value)
 
-const fitSize = (name: string) => {
-  // giant rotated titles fit the column height (~640u of usable length)
-  const n = name.length
-  return Math.round(Math.min(180, 640 / (n * 0.64)))
+/** the title runs down the spine in one or two lines: fit ~430u of length */
+const fitSize = (lines: string[]) => {
+  const n = Math.max(...lines.map((l) => l.length))
+  return Math.round(Math.min(140, 430 / (n * 0.66)))
 }
+/** books on a shelf aren't all the same height (vh of headroom above each) */
+const DROPS = [0, 4.5, 1.5, 7, 3]
 
 function spineRects() {
   return [...document.querySelectorAll<HTMLElement>('.spine')].map((s) => s.getBoundingClientRect())
@@ -39,6 +43,7 @@ async function open() {
     const rects = spineRects()
     const W = window.innerWidth
     gsap.set(inner, { opacity: 0 })
+    gsap.fromTo(root.value.querySelector('[data-menu-wall]'), { opacity: 0 }, { opacity: 1, duration: 0.7, ease: 'power2.out' })
     cols.value.forEach((col, i) => {
       const r = rects[i]
       const fromX = r ? r.left : W
@@ -78,6 +83,7 @@ function close(then?: () => void) {
       const r = rects[i]
       tl.to(col, { x: r ? r.left : W, width: r ? r.width : 0, duration: 0.85, ease: 'expo.inOut' }, 0.1)
     })
+    tl.to(root.value.querySelector('[data-menu-wall]'), { opacity: 0, duration: 0.6 }, 0.3)
   } else {
     tl.to(root.value, { clipPath: 'inset(0 0 100% 0)', duration: 0.6, ease: 'expo.inOut' }, 0.1)
   }
@@ -105,23 +111,35 @@ watch(
     aria-label="Menu"
     data-fixed-ui
   >
+    <div class="menu__wall" data-menu-wall aria-hidden="true" />
     <button ref="closeBtn" type="button" class="menu__close label" data-menu-in @click="close()">Close</button>
     <nav aria-label="Chapters">
       <ol class="menu__cols">
-        <li v-for="s in allSpines" :key="s.id" ref="cols" class="menu__col" :class="`r-${s.register}`">
-          <a :href="`#${s.id}`" class="menu__link" :data-cursor="s.name" @click.prevent="goTo(s.id)">
-            <span class="label menu__n" data-menu-in>{{ s.number }}</span>
-            <span class="label menu__name" data-menu-in>{{ s.name }}</span>
-            <span class="menu__thumb" data-menu-in aria-hidden="true">
-              <MediaImage :id="s.thumb" compact sizes="180px" />
+        <li
+          v-for="(s, i) in allSpines"
+          :key="s.id"
+          ref="cols"
+          class="menu__col"
+          :style="{ '--drop': DROPS[i] }"
+        >
+          <a
+            :href="`#${s.id}`"
+            class="menu__book book"
+            :class="{ 'is-metal': s.binding.metal }"
+            :style="{ '--cloth': s.binding.cloth, '--foil': s.binding.foil, '--fs': fitSize(s.title) }"
+            :data-thumb="s.thumb"
+            @click.prevent="goTo(s.id)"
+          >
+            <span class="book__band book__band--head" aria-hidden="true" />
+            <span class="book__no" data-menu-in aria-hidden="true">{{ s.number }}</span>
+            <span class="book__title menu__title-desk" data-menu-in aria-hidden="true">
+              <span v-for="(line, li) in s.title" :key="li" class="menu__line">{{ line }}</span>
             </span>
-            <span
-              class="ff-display menu__title"
-              data-menu-in
-              :style="{ '--fs': fitSize(s.name) }"
-              aria-hidden="true"
-            >{{ s.name }}</span>
-            <span class="sr-only">{{ s.number }}. {{ s.name }}</span>
+            <span class="book__title menu__title-mob" data-menu-in aria-hidden="true">{{ s.name }}</span>
+            <span class="book__author" data-menu-in aria-hidden="true">Adam Wilson</span>
+            <span class="book__mark" data-menu-in aria-hidden="true">AW</span>
+            <span class="book__band book__band--foot" aria-hidden="true" />
+            <span class="sr-only">Chapter {{ s.number }}: {{ s.name }}</span>
           </a>
         </li>
       </ol>
@@ -130,14 +148,21 @@ watch(
 </template>
 
 <style scoped>
-/* ----- mobile: stacked rows ----- */
+/* ----- mobile: the books lying in a stack ----- */
 .menu {
   position: fixed;
   inset: 0;
   z-index: 110;
   overflow-y: auto;
-  background: var(--surface-bg);
   overscroll-behavior: contain;
+  color: var(--crew-ink);
+}
+.menu__wall {
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgb(255 255 255 / 0.05), transparent 60%),
+    var(--ink-deep);
 }
 .menu__close {
   position: fixed;
@@ -146,63 +171,85 @@ watch(
   z-index: 2;
   padding: 9px 14px 8px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--surface-ink) 12%, transparent);
+  color: var(--crew-ink);
+  background: rgb(255 255 255 / 0.1);
   backdrop-filter: blur(14px);
 }
 .menu__cols {
-  padding-top: 60px;
-}
-.menu__col {
-  background: var(--bg);
-  color: var(--ink);
-  border-top: 1px solid var(--line);
-}
-.menu__link {
   position: relative;
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  grid-template-areas:
-    'n name name'
-    'title title thumb';
-  align-items: end;
-  gap: 10px 16px;
-  padding: 18px var(--gutter) 20px;
+  gap: 6px;
+  padding: 72px var(--gutter) 32px;
 }
-.menu__n {
-  grid-area: n;
+/* lying flat: the spine turns horizontal, rules at the ends */
+.menu__book {
+  display: block;
+  height: 92px;
+  border-radius: 3px;
+  background-image:
+    linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(0 0 0 / 0.06) 45%, rgb(0 0 0 / 0.32)),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.045) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.05) 0 1px, transparent 1px 3px);
+  transition: transform 0.5s var(--ease-out-expo);
 }
-.menu__name {
-  grid-area: name;
-  text-align: right;
+.menu__col:nth-child(even) .menu__book {
+  margin-left: 14px;
+  margin-right: -6px;
 }
-.menu__thumb {
-  grid-area: thumb;
-  width: 64px;
+.menu__book .book__band {
+  top: 12%;
+  bottom: 12%;
+  left: auto;
+  right: auto;
+  width: 7px;
+  height: auto;
+  border: 0;
+  border-left: 2px solid currentColor;
+  border-right: 1px solid currentColor;
 }
-.menu__title {
-  grid-area: title;
-  font-size: clamp(44px, 14vw, 96px);
-  line-height: 0.85;
+.menu__book .book__band--head {
+  left: 16px;
 }
-.menu__link:hover .menu__title,
-.menu__link:focus-visible .menu__title {
-  color: var(--accent);
+.menu__book .book__band--foot {
+  right: 16px;
+}
+.menu__book .book__no {
+  top: 50%;
+  left: 52px;
+  width: 30px;
+  height: 30px;
+  font-size: 11px;
+  transform: translateY(-50%);
+}
+.menu__book .book__title {
+  top: 50%;
+  left: 98px;
+  writing-mode: horizontal-tb;
+  transform: translateY(-50%);
+  font-size: min(40px, 6.2vw);
+}
+.menu__book .book__author,
+.menu__book .book__mark,
+.menu__title-desk {
+  display: none;
+}
+.menu__book:active {
+  transform: translateX(8px);
 }
 
-/* ----- desktop: the spines, opened ----- */
+/* ----- desktop: a shelf of cookbooks standing up ----- */
 html.is-h .menu {
   overflow: hidden;
-  background: none;
 }
 html.is-h .menu__close {
   top: calc(45 * var(--u) - 9px);
   left: auto;
-  right: calc(45 * var(--u) - 14px);
+  right: calc(36 * var(--u));
   background: none;
   backdrop-filter: none;
-  color: var(--surface-ink);
 }
 html.is-h .menu__cols {
+  display: block;
   padding: 0;
 }
 html.is-h .menu__col {
@@ -211,47 +258,89 @@ html.is-h .menu__col {
   left: 0;
   height: 100vh;
   width: 20vw;
-  border-top: 0;
-  border-left: 1px solid var(--line);
-  overflow: hidden;
 }
-html.is-h .menu__col.r-surface {
-  border-left-color: rgb(22 21 19 / 0.35);
-}
-html.is-h .menu__link {
-  display: block;
+html.is-h .menu__book {
   position: absolute;
-  inset: 0;
-  width: 20vw;
-  padding: 0;
+  inset: calc(var(--drop) * 1vh) 0 0 0;
+  height: auto;
+  margin: 0;
+  border-radius: 0;
+  background-image:
+    linear-gradient(
+      90deg,
+      rgb(0 0 0 / 0.38) 0%,
+      rgb(0 0 0 / 0.08) 7%,
+      rgb(255 255 255 / 0.12) 22%,
+      rgb(255 255 255 / 0.02) 46%,
+      rgb(0 0 0 / 0.06) 74%,
+      rgb(0 0 0 / 0.4) 100%
+    ),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.045) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.05) 0 1px, transparent 1px 3px);
+  transition:
+    transform 0.6s var(--ease-out-expo),
+    filter 0.6s var(--ease-out-expo);
 }
-html.is-h .menu__n {
-  position: absolute;
-  top: calc(50 * var(--u));
-  left: calc(34 * var(--u));
+html.is-h .menu__book:hover,
+html.is-h .menu__book:focus-visible {
+  transform: translateY(calc(-22 * var(--u)));
+  filter: brightness(1.08);
 }
-html.is-h .menu__name {
-  position: absolute;
+html.is-h .menu__book:focus-visible {
+  outline: 2px solid var(--foil);
+  outline-offset: -10px;
+}
+html.is-h .menu__book .book__band {
+  left: 12%;
+  right: 12%;
+  width: auto;
+  height: calc(10 * var(--u));
+  border: 0;
+  border-top: 3px solid currentColor;
+  border-bottom: 1px solid currentColor;
+}
+html.is-h .menu__book .book__band--head {
+  top: calc(44 * var(--u));
+}
+html.is-h .menu__book .book__band--foot {
+  top: auto;
   bottom: calc(44 * var(--u));
-  left: calc(34 * var(--u));
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  text-align: left;
+  border-top-width: 1px;
+  border-bottom-width: 3px;
 }
-html.is-h .menu__thumb {
-  position: absolute;
-  top: calc(130 * var(--u));
-  right: calc(34 * var(--u));
-  width: calc(150 * var(--u));
+html.is-h .menu__book .book__no {
+  top: calc(96 * var(--u));
+  left: 50%;
+  width: calc(54 * var(--u));
+  height: calc(54 * var(--u));
+  font-size: max(11px, calc(14 * var(--u)));
+  transform: translateX(-50%);
 }
-html.is-h .menu__title {
-  position: absolute;
-  bottom: calc(40 * var(--u));
-  left: calc(70 * var(--u));
+html.is-h .menu__title-mob {
+  display: none;
+}
+html.is-h .menu__book .menu__title-desk {
+  display: block;
+  top: calc(184 * var(--u));
+  left: 50%;
   writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  white-space: nowrap;
+  transform: translateX(-50%);
   font-size: calc(var(--fs) * var(--u));
-  line-height: 0.85;
+  line-height: 0.98;
+}
+.menu__line {
+  display: block;
+}
+/* on a spine this wide, author and imprint sit across the foot */
+html.is-h .menu__book .book__author {
+  display: block;
+  bottom: calc(150 * var(--u));
+  writing-mode: horizontal-tb;
+  font-size: max(9px, calc(11 * var(--u)));
+}
+html.is-h .menu__book .book__mark {
+  display: block;
+  bottom: calc(80 * var(--u));
+  font-size: calc(30 * var(--u));
 }
 </style>

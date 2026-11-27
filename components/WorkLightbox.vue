@@ -162,6 +162,7 @@ watch(
           <h2 id="lb-title" class="lb__title">{{ item.title }}</h2>
           <p class="lb__text">{{ item.caption }}</p>
           <p class="label lb__meta">{{ item.meta }}<template v-if="item.year"> · {{ item.year }}</template></p>
+          <LogoRow v-if="item.logos" class="lb__logos" :slugs="item.logos" :size="30" label="Clients" />
         </div>
       </figcaption>
     </figure>
@@ -238,6 +239,10 @@ watch(
 .lb__text {
   font-size: 17px;
   line-height: 1.25;
+}
+.lb__logos {
+  justify-content: center;
+  margin-top: 16px;
 }
 .lb__meta {
   margin-top: 10px;

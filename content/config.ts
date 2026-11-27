@@ -1,4 +1,5 @@
 /** Site-wide settings. URLs marked TODO: Adam are placeholders. */
+import type { LogoSlug } from './logos'
 
 export const site = {
   name: 'Adam Wilson',
@@ -27,14 +28,21 @@ export const ventures = {
   plated: { name: 'Plated', href: '' }, // TODO: Adam: Plated URL
 }
 
-export const partners = ['Anthropic', 'OpenAI', 'Google Gemini', 'Figma', 'Shopify']
-export const mentorship = [
-  'Techstars LA',
-  'Antler',
-  'Headstream',
-  'Vancouver Art Institute',
-  'Vancouver Film School',
+/* Logo rows (slugs in content/logos.ts). Each mirrors names in the copy, in order. */
+
+/** A: "Bloomberg, the New York Stock Exchange, Amazon, Disney, Coinbase, Reddit, Discord, Epic" */
+export const clientsA: LogoSlug[] = ['bloomberg', 'nyse', 'amazon', 'disney', 'coinbase', 'reddit', 'discord', 'epicgames']
+/** D: R&D for Verizon, GE, Shell; VR with Samsung, Oculus; Uniqlo, Lululemon, Under Armour; Cognizant; Jungle Scout; Li & Fung */
+export const clientsD: LogoSlug[] = [
+  'verizon', 'generalelectric', 'shell', 'samsung', 'oculus', 'uniqlo',
+  'lululemon', 'underarmour', 'cognizant', 'junglescout', 'lifung',
 ]
+/** G: Anthropic, OpenAI, Google Gemini, Figma; Shopify Diamond partner */
+export const partners: LogoSlug[] = ['anthropic', 'openai', 'googlegemini', 'figma', 'shopify']
+/** H: Techstars LA, Antler, Headstream, Vancouver Art Institute, Vancouver Film School */
+export const mentorship: LogoSlug[] = ['techstars', 'antler', 'headstream', 'artinstitute', 'vfs']
+/** I: Lyminal "with Tufts, Yale and UBC" */
+export const lyminalPartners: LogoSlug[] = ['tufts', 'yale', 'ubc']
 
 export type ContactPathId = 'speaking' | 'press' | 'advisory' | 'book'
 

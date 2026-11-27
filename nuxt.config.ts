@@ -4,7 +4,7 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   ssr: true,
   modules: ['@nuxt/fonts', '@nuxt/image', '@nuxt/eslint'],
-  css: ['~/assets/css/tokens.css', '~/assets/css/base.css'],
+  css: ['~/assets/css/tokens.css', '~/assets/css/base.css', '~/assets/css/spines.css'],
 
   // Free Google Fonts stand-ins for Root Food's licensed faces.
   // To swap in licensed fonts: drop the files in /public/fonts, declare

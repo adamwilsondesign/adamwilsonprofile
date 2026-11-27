@@ -63,6 +63,7 @@ onMounted(async () => {
     <a class="skip-link label" href="#main">Skip to content</a>
     <AppLoader />
     <AppCursor />
+    <HoverThumb />
     <SiteHeader ref="header" />
     <SpineBands @window="(l, r) => header?.setWindow(l, r)" />
     <LazyMenuOverlay v-if="menuMounted" />

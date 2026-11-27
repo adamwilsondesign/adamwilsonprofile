@@ -110,17 +110,19 @@ defineProps<{ page: Page; chapterTitleId?: string }>()
     <p class="pg-story__text" data-reveal="text">{{ page.text }}</p>
   </div>
 
-  <!-- Names row (partners, mentorship) -->
+  <!-- Logo grid: clients and partners named in the copy -->
   <div
-    v-else-if="page.type === 'names'"
-    class="pg pg--names"
-    :class="`r-${page.register}`"
+    v-else-if="page.type === 'logos'"
+    class="pg pg--logos"
+    :class="[`r-${page.register}`, { 'is-wide': page.logos.length > 6 }]"
     :data-register="page.register"
   >
-    <div class="pg-names__inner">
+    <div class="pg-logos__inner">
       <p class="label pg-heading" data-reveal="text">{{ page.label }}</p>
-      <ul class="pg-names__list">
-        <li v-for="name in page.names" :key="name" data-reveal="text">{{ name }}</li>
+      <ul class="pg-logos__grid" :aria-label="page.label">
+        <li v-for="slug in page.logos" :key="slug" data-reveal="media">
+          <LogoMark :slug="slug" :size="page.logos.length > 6 ? 46 : 54" />
+        </li>
       </ul>
     </div>
   </div>
@@ -138,6 +140,7 @@ defineProps<{ page: Page; chapterTitleId?: string }>()
     <div class="pg-venture__body">
       <h4 class="ff-display pg-venture__name" data-reveal="title">{{ page.name }}</h4>
       <p class="body-s" data-reveal="text">{{ page.text }}</p>
+      <LogoRow v-if="page.logos" class="pg-venture__logos" :slugs="page.logos" :size="34" label="Research partners" />
       <a
         v-if="page.href"
         :href="page.href"
@@ -278,11 +281,25 @@ defineProps<{ page: Page; chapterTitleId?: string }>()
   font-size: 30px;
   line-height: 1.1;
 }
-.pg-names__list li {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 36px;
-  line-height: 1.12;
+.pg-logos__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border-top: 1px solid var(--line);
+}
+.pg-logos__grid li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 96px;
+  padding: 18px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.pg-logos__grid li:nth-child(odd) {
+  border-right: 1px solid var(--line);
+}
+.pg-venture__logos {
+  margin-top: 22px;
+  color: var(--accent);
 }
 .pg-venture__img {
   width: 70%;
@@ -467,16 +484,34 @@ html.is-h .pg-story__text {
   margin-bottom: calc(250 * var(--u));
 }
 
-/* names */
-html.is-h .pg--names {
-  width: calc(700 * var(--u));
+/* logo grid: a credits board of hairline cells */
+html.is-h .pg--logos {
+  width: calc(760 * var(--u));
   display: flex;
   align-items: center;
   padding: 0 calc(110 * var(--u));
 }
-html.is-h .pg-names__list li {
-  font-size: calc(48.6 * var(--u));
-  line-height: 1.08;
+html.is-h .pg--logos.is-wide {
+  width: calc(1000 * var(--u));
+}
+html.is-h .pg-logos__inner {
+  width: 100%;
+}
+html.is-h .pg--logos.is-wide .pg-logos__grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+html.is-h .pg-logos__grid li {
+  min-height: calc(132 * var(--u));
+  padding: calc(24 * var(--u));
+}
+html.is-h .pg--logos.is-wide .pg-logos__grid li:nth-child(odd) {
+  border-right: 0;
+}
+html.is-h .pg--logos.is-wide .pg-logos__grid li:not(:nth-child(3n)) {
+  border-right: 1px solid var(--line);
+}
+html.is-h .pg-venture__logos {
+  margin-top: calc(32 * var(--u));
 }
 
 /* venture: 4:5 image + text */

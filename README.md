@@ -70,7 +70,21 @@ docs/decisions.md   tradeoffs and deviations from the reference
 
 ## Swapping things
 
-**Images.** Put the file in `public/images/` and set `src` on its entry in `content/images.ts`, for example `src: '/images/hero-portrait.jpg'`. Keep `ratio` matched to the photo and write real `alt` text. The placeholder is replaced by an optimised `<NuxtImg>` and nothing else changes. Replace `public/og.png` (1200×630) and `public/favicon.svg` too.
+**Images.** Every slot currently shows a stock stand-in from `public/images/stock/<id>.jpg`. These are Unsplash-licensed photos via Lorem Picsum, chosen for mood, not meaning. To use a real photo:
+
+1. Put it in `public/images/`.
+2. Set `src` on its entry in `content/images.ts`, for example `src: '/images/hero-portrait.jpg'`.
+3. Keep `ratio` matched to the photo and write real `alt` text.
+
+Setting `USE_STOCK = false` in that file shows the labeled art-direction placeholders instead. Replace `public/og.png` (1200×630) and `public/favicon.svg` too.
+
+The menu thumbnails (`thumb-01`…`thumb-05`) double as the hover images that follow the cursor over the spines and the menu books.
+
+**Logos.** Client and partner logos live in `public/logos/<slug>.svg` and are listed with their source in `content/logos.ts`. They're drawn through a CSS mask, so every logo takes the surrounding text colour and they stay uniform in both registers. The rows that use them are defined in `content/config.ts` (`clientsA`, `clientsD`, `partners`, `mentorship`, `lyminalPartners`) and on each work item in `content/work.ts`.
+
+To add or replace a logo, drop in an SVG and add its slug and aspect ratio to `content/logos.ts`. Single-colour SVGs work best. A logo drawn as white artwork on a coloured badge has to be converted so the white becomes a cut-out first; see the commit history for the script that did this.
+
+**Spine bindings.** Each chapter's cloth and foil colours are set by `binding` in `content/chapters.ts`. The spine styles are in `assets/css/spines.css`.
 
 **Copy.** Edit `content/copy.ts`. To change which copy appears on which page, or the order of pages, edit `content/chapters.ts`.
 

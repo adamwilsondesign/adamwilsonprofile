@@ -1,8 +1,8 @@
 /**
  * Image manifest. Every image slot on the site reads from here.
  *
- * To replace a placeholder with a real photo: put the file in /public/images
- * and set `src` (e.g. '/images/hero-portrait.jpg'). Nothing else changes:
+ * To use a real photo: put the file in /public/images and set `src`
+ * (e.g. '/images/hero-portrait.jpg'). Nothing else changes:
  * the component switches from the labeled placeholder to <NuxtImg>.
  * `ratio` is width/height and reserves space (no layout shift).
  */
@@ -63,7 +63,20 @@ const list: ImageEntry[] = [
   { id: 'og', alt: 'Adam Wilson, Product chef.', ratio: [1200, 630], note: 'Open Graph image, 1200×630.' },
 ]
 
-export const images: Record<string, ImageEntry> = Object.fromEntries(list.map((i) => [i.id, i]))
+/**
+ * Stock stand-ins (Lorem Picsum / Unsplash licence) so the layout can be judged
+ * with real photography. Each lives at /public/images/stock/<id>.jpg. Set an
+ * entry's own `src` to override, or flip this off to see the labeled placeholders.
+ */
+const USE_STOCK = true
+const STOCK = new Set(list.filter((i) => i.id !== 'og').map((i) => i.id))
+
+export const images: Record<string, ImageEntry> = Object.fromEntries(
+  list.map((i) => [
+    i.id,
+    { ...i, src: i.src ?? (USE_STOCK && STOCK.has(i.id) ? `/images/stock/${i.id}.jpg` : undefined) },
+  ]),
+)
 
 export function img(id: string): ImageEntry {
   const entry = images[id]
