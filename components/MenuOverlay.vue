@@ -1,11 +1,10 @@
 <script setup lang="ts">
 /**
- * The menu is a shelf of cookbooks: the page spines, opened. On desktop each
- * book grows out of its spine's current position to a fifth of the screen,
- * standing at a slightly different height on a dark ground; hovering a book
- * lifts it and shows the chapter's image at the cursor (HoverThumb).
- * Mobile: the same books, lying in a stack.
- * Dialog semantics, focus trap, Escape closes, scroll is locked while open.
+ * The menu: the chapters as cookbooks standing on a shelf. On desktop each
+ * book flies out of its page spine to its place on the shelf (and back on
+ * close); a few unlabeled volumes make it a real shelf. Hovering a book
+ * slides it up off the shelf and shows the chapter image at the cursor
+ * (HoverThumb). Dialog semantics, focus trap, Escape closes, scroll locked.
  */
 import { computed, nextTick, ref, watch } from 'vue'
 import { gsap } from 'gsap'
@@ -13,7 +12,7 @@ import { allSpines } from '~/content/chapters'
 
 const book = useBook()
 const root = ref<HTMLElement | null>(null)
-const cols = ref<HTMLElement[]>([])
+const books = ref<HTMLElement[]>([])
 const closeBtn = ref<HTMLElement | null>(null)
 const visible = ref(false)
 const active = computed(() => visible.value)
@@ -21,13 +20,27 @@ let busy = false
 
 useFocusTrap(root, active, () => close(), () => closeBtn.value)
 
-/** the title runs down the spine in one or two lines: fit ~430u of length */
-const fitSize = (lines: string[]) => {
-  const n = Math.max(...lines.map((l) => l.length))
-  return Math.round(Math.min(140, 430 / (n * 0.66)))
-}
-/** books on a shelf aren't all the same height (vh of headroom above each) */
-const DROPS = [0, 4.5, 1.5, 7, 3]
+/** Each volume's size on the shelf, in units (1u = 1px at 1440×900) */
+const SIZES = [
+  { w: 118, h: 560 },
+  { w: 104, h: 518 },
+  { w: 134, h: 604 },
+  { w: 96, h: 488 },
+  { w: 112, h: 540 },
+]
+/** Unlabeled volumes either side, so it reads as a shelf, not a diagram */
+const FILLERS_LEFT = [
+  { w: 70, h: 470, cloth: '#3b3a35', foil: '#b9a77e' },
+  { w: 84, h: 520, cloth: '#6f5a3f', foil: '#e2d3b0' },
+]
+const FILLERS_RIGHT = [
+  { w: 78, h: 500, cloth: '#2c3540', foil: '#c9a457' },
+  { w: 60, h: 440, cloth: '#8a7a5c', foil: '#efe5cc' },
+]
+
+/** the title runs down the spine, fitted to the book's height and width */
+const titleSize = (name: string, w: number, h: number) =>
+  Math.round(Math.min(w * 0.4, (h - 250) / (name.length * 0.66)))
 
 function spineRects() {
   return [...document.querySelectorAll<HTMLElement>('.spine')].map((s) => s.getBoundingClientRect())
@@ -38,26 +51,36 @@ async function open() {
   book.lock()
   await nextTick()
   if (book.state.reduced || !root.value) return
+  const wall = root.value.querySelector('[data-menu-wall]')
+  const shelf = root.value.querySelectorAll('[data-menu-shelf]')
   const inner = root.value.querySelectorAll('[data-menu-in]')
+  gsap.fromTo(wall, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: 'power2.out' })
+  gsap.fromTo(shelf, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1, ease: 'expo.out', delay: 0.2 })
+  gsap.fromTo(inner, { opacity: 0 }, { opacity: 1, duration: 0.6, delay: 0.7, stagger: 0.02 })
   if (book.state.mode === 'h') {
+    // FLIP: each volume starts as its page spine and settles onto the shelf
     const rects = spineRects()
-    const W = window.innerWidth
-    gsap.set(inner, { opacity: 0 })
-    gsap.fromTo(root.value.querySelector('[data-menu-wall]'), { opacity: 0 }, { opacity: 1, duration: 0.7, ease: 'power2.out' })
-    cols.value.forEach((col, i) => {
+    books.value.forEach((el, i) => {
       const r = rects[i]
-      const fromX = r ? r.left : W
-      const fromW = r ? r.width : 0
+      const f = el.getBoundingClientRect()
+      if (!r) return
       gsap.fromTo(
-        col,
-        { x: fromX, width: fromW },
-        { x: (i * W) / allSpines.length, width: W / allSpines.length, duration: 1, ease: 'expo.inOut' },
+        el,
+        { x: r.left - f.left, y: r.top - f.top, width: r.width, height: r.height },
+        {
+          x: 0,
+          y: 0,
+          width: f.width,
+          height: f.height,
+          duration: 1.1,
+          ease: 'expo.inOut',
+          delay: i * 0.04,
+          clearProps: 'width,height,transform',
+        },
       )
     })
-    gsap.fromTo(inner, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.9, ease: 'expo.out', stagger: 0.03, delay: 0.55 })
   } else {
-    gsap.fromTo(root.value, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 0.8, ease: 'expo.inOut' })
-    gsap.fromTo(inner, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.8, ease: 'expo.out', stagger: 0.03, delay: 0.3 })
+    gsap.fromTo(books.value, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: 'expo.out', stagger: 0.06, delay: 0.15 })
   }
 }
 
@@ -72,21 +95,25 @@ function close(then?: () => void) {
   }
   if (book.state.reduced || !root.value) return finish()
   busy = true
+  const wall = root.value.querySelector('[data-menu-wall]')
+  const shelf = root.value.querySelectorAll('[data-menu-shelf]')
   const inner = root.value.querySelectorAll('[data-menu-in]')
   const tl = gsap.timeline({ onComplete: finish })
-  tl.to(inner, { opacity: 0, duration: 0.25 })
+  tl.to(inner, { opacity: 0, duration: 0.2 })
   if (book.state.mode === 'h') {
-    // fold back into the spines where they currently sit
+    // back onto the page, as spines
     const rects = spineRects()
-    const W = window.innerWidth
-    cols.value.forEach((col, i) => {
+    books.value.forEach((el, i) => {
       const r = rects[i]
-      tl.to(col, { x: r ? r.left : W, width: r ? r.width : 0, duration: 0.85, ease: 'expo.inOut' }, 0.1)
+      const f = el.getBoundingClientRect()
+      if (!r) return
+      tl.to(el, { x: r.left - f.left, y: r.top - f.top, width: r.width, height: r.height, duration: 0.9, ease: 'expo.inOut' }, 0.05 + i * 0.03)
     })
-    tl.to(root.value.querySelector('[data-menu-wall]'), { opacity: 0, duration: 0.6 }, 0.3)
   } else {
-    tl.to(root.value, { clipPath: 'inset(0 0 100% 0)', duration: 0.6, ease: 'expo.inOut' }, 0.1)
+    tl.to(books.value, { y: 40, opacity: 0, duration: 0.4, stagger: 0.03 }, 0.05)
   }
+  tl.to(shelf, { opacity: 0, duration: 0.4 }, 0.1)
+  tl.to(wall, { opacity: 0, duration: 0.5 }, 0.45)
 }
 
 function goTo(id: string) {
@@ -113,234 +140,197 @@ watch(
   >
     <div class="menu__wall" data-menu-wall aria-hidden="true" />
     <button ref="closeBtn" type="button" class="menu__close label" data-menu-in @click="close()">Close</button>
-    <nav aria-label="Chapters">
-      <ol class="menu__cols">
-        <li
-          v-for="(s, i) in allSpines"
-          :key="s.id"
-          ref="cols"
-          class="menu__col"
-          :style="{ '--drop': DROPS[i] }"
-        >
-          <a
-            :href="`#${s.id}`"
-            class="menu__book book"
-            :class="{ 'is-metal': s.binding.metal }"
-            :style="{ '--cloth': s.binding.cloth, '--foil': s.binding.foil, '--fs': fitSize(s.title) }"
-            :data-thumb="s.thumb"
-            @click.prevent="goTo(s.id)"
-          >
-            <span class="book__band book__band--head" aria-hidden="true" />
-            <span class="book__no" data-menu-in aria-hidden="true">{{ s.number }}</span>
-            <span class="book__title menu__title-desk" data-menu-in aria-hidden="true">
-              <span v-for="(line, li) in s.title" :key="li" class="menu__line">{{ line }}</span>
+
+    <div class="shelf">
+      <p class="label shelf__label" data-menu-in aria-hidden="true">Contents</p>
+      <nav aria-label="Chapters">
+        <ol class="shelf__row">
+          <li v-for="(f, i) in FILLERS_LEFT" :key="'l' + i" class="shelf__slot is-filler" aria-hidden="true" :style="{ '--bw': f.w, '--bh': f.h }">
+            <span class="vol book" :style="{ '--cloth': f.cloth, '--foil': f.foil }" data-menu-shelf>
+              <span class="book__band book__band--head" />
+              <span class="book__band book__band--foot" />
             </span>
-            <span class="book__title menu__title-mob" data-menu-in aria-hidden="true">{{ s.name }}</span>
-            <span class="book__author" data-menu-in aria-hidden="true">Adam Wilson</span>
-            <span class="book__mark" data-menu-in aria-hidden="true">AW</span>
-            <span class="book__band book__band--foot" aria-hidden="true" />
-            <span class="sr-only">Chapter {{ s.number }}: {{ s.name }}</span>
-          </a>
-        </li>
-      </ol>
-    </nav>
+          </li>
+          <li
+            v-for="(s, i) in allSpines"
+            :key="s.id"
+            class="shelf__slot"
+            :style="{ '--bw': SIZES[i]!.w, '--bh': SIZES[i]!.h, '--fs': titleSize(s.name, SIZES[i]!.w, SIZES[i]!.h) }"
+          >
+            <a
+              ref="books"
+              :href="`#${s.id}`"
+              class="vol book"
+              :class="{ 'is-metal': s.binding.metal }"
+              :style="{ '--cloth': s.binding.cloth, '--foil': s.binding.foil }"
+              :data-thumb="s.thumb"
+              @click.prevent="goTo(s.id)"
+            >
+              <span class="book__band book__band--head" aria-hidden="true" />
+              <span class="book__no" data-menu-in aria-hidden="true">{{ s.number }}</span>
+              <span class="book__title" data-menu-in aria-hidden="true">{{ s.name }}</span>
+              <span class="book__mark" data-menu-in aria-hidden="true">AW</span>
+              <span class="book__band book__band--foot" aria-hidden="true" />
+              <span class="sr-only">Chapter {{ s.number }}: {{ s.name }}</span>
+            </a>
+          </li>
+          <li v-for="(f, i) in FILLERS_RIGHT" :key="'r' + i" class="shelf__slot is-filler" aria-hidden="true" :style="{ '--bw': f.w, '--bh': f.h }">
+            <span class="vol book" :style="{ '--cloth': f.cloth, '--foil': f.foil }" data-menu-shelf>
+              <span class="book__band book__band--head" />
+              <span class="book__band book__band--foot" />
+            </span>
+          </li>
+        </ol>
+      </nav>
+      <div class="shelf__plank" data-menu-shelf aria-hidden="true" />
+    </div>
   </div>
 </template>
 
 <style scoped>
-/* ----- mobile: the books lying in a stack ----- */
 .menu {
+  /* the size unit for books: --u in the book, scaled to fit on phones */
+  --s: min(0.62px, calc((100vw - 32px) / 600));
   position: fixed;
   inset: 0;
   z-index: 110;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow: hidden;
   color: var(--crew-ink);
+}
+html.is-h .menu {
+  --s: var(--u);
 }
 .menu__wall {
-  position: fixed;
+  position: absolute;
   inset: 0;
   background:
-    radial-gradient(120% 80% at 50% 0%, rgb(255 255 255 / 0.05), transparent 60%),
-    var(--ink-deep);
+    radial-gradient(60% 55% at 50% 38%, rgb(255 236 200 / 0.09), transparent 70%),
+    linear-gradient(180deg, #171512, #0d0c0b 70%);
 }
 .menu__close {
-  position: fixed;
+  position: absolute;
   top: 12px;
-  left: 12px;
-  z-index: 2;
+  right: 12px;
+  z-index: 3;
   padding: 9px 14px 8px;
   border-radius: 999px;
-  color: var(--crew-ink);
   background: rgb(255 255 255 / 0.1);
   backdrop-filter: blur(14px);
 }
-.menu__cols {
-  position: relative;
-  display: grid;
-  gap: 6px;
-  padding: 72px var(--gutter) 32px;
-}
-/* lying flat: the spine turns horizontal, rules at the ends */
-.menu__book {
-  display: block;
-  height: 92px;
-  border-radius: 3px;
-  background-image:
-    linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(0 0 0 / 0.06) 45%, rgb(0 0 0 / 0.32)),
-    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.045) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.05) 0 1px, transparent 1px 3px);
-  transition: transform 0.5s var(--ease-out-expo);
-}
-.menu__col:nth-child(even) .menu__book {
-  margin-left: 14px;
-  margin-right: -6px;
-}
-.menu__book .book__band {
-  top: 12%;
-  bottom: 12%;
-  left: auto;
-  right: auto;
-  width: 7px;
-  height: auto;
-  border: 0;
-  border-left: 2px solid currentColor;
-  border-right: 1px solid currentColor;
-}
-.menu__book .book__band--head {
-  left: 16px;
-}
-.menu__book .book__band--foot {
-  right: 16px;
-}
-.menu__book .book__no {
-  top: 50%;
-  left: 52px;
-  width: 30px;
-  height: 30px;
-  font-size: 11px;
-  transform: translateY(-50%);
-}
-.menu__book .book__title {
-  top: 50%;
-  left: 98px;
-  writing-mode: horizontal-tb;
-  transform: translateY(-50%);
-  font-size: min(40px, 6.2vw);
-}
-.menu__book .book__author,
-.menu__book .book__mark,
-.menu__title-desk {
-  display: none;
-}
-.menu__book:active {
-  transform: translateX(8px);
-}
-
-/* ----- desktop: a shelf of cookbooks standing up ----- */
-html.is-h .menu {
-  overflow: hidden;
-}
 html.is-h .menu__close {
   top: calc(45 * var(--u) - 9px);
-  left: auto;
   right: calc(36 * var(--u));
   background: none;
   backdrop-filter: none;
 }
-html.is-h .menu__cols {
-  display: block;
-  padding: 0;
+
+/* the shelf: books stand on the plank, bottoms aligned */
+.shelf {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 22vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
-html.is-h .menu__col {
+.shelf__label {
+  align-self: center;
+  margin-bottom: calc(70 * var(--s));
+  color: var(--crew-muted);
+}
+.shelf__row {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(3 * var(--s));
+  padding: 0 calc(20 * var(--s));
+}
+.shelf__slot {
+  position: relative;
+  flex: none;
+  width: calc(var(--bw) * var(--s));
+  height: calc(var(--bh) * var(--s));
+}
+.shelf__slot.is-filler {
+  display: none;
+}
+html.is-h .shelf__slot.is-filler {
+  display: block;
+}
+.vol {
   position: absolute;
   top: 0;
   left: 0;
-  height: 100vh;
-  width: 20vw;
-}
-html.is-h .menu__book {
-  position: absolute;
-  inset: calc(var(--drop) * 1vh) 0 0 0;
-  height: auto;
-  margin: 0;
-  border-radius: 0;
-  background-image:
-    linear-gradient(
-      90deg,
-      rgb(0 0 0 / 0.38) 0%,
-      rgb(0 0 0 / 0.08) 7%,
-      rgb(255 255 255 / 0.12) 22%,
-      rgb(255 255 255 / 0.02) 46%,
-      rgb(0 0 0 / 0.06) 74%,
-      rgb(0 0 0 / 0.4) 100%
-    ),
-    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.045) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.05) 0 1px, transparent 1px 3px);
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px 2px 0 0;
+  box-shadow:
+    inset 1px 0 0 rgb(255 255 255 / 0.1),
+    inset -1px 0 0 rgb(0 0 0 / 0.45),
+    0 0 0 0.5px rgb(0 0 0 / 0.5);
   transition:
     transform 0.6s var(--ease-out-expo),
     filter 0.6s var(--ease-out-expo);
 }
-html.is-h .menu__book:hover,
-html.is-h .menu__book:focus-visible {
-  transform: translateY(calc(-22 * var(--u)));
-  filter: brightness(1.08);
+a.vol:hover,
+a.vol:focus-visible {
+  transform: translateY(calc(-34 * var(--s)));
+  filter: brightness(1.1);
 }
-html.is-h .menu__book:focus-visible {
+a.vol:focus-visible {
   outline: 2px solid var(--foil);
-  outline-offset: -10px;
+  outline-offset: 4px;
 }
-html.is-h .menu__book .book__band {
+
+/* spine furniture, scaled to the volume */
+.vol .book__band {
   left: 12%;
   right: 12%;
-  width: auto;
-  height: calc(10 * var(--u));
-  border: 0;
-  border-top: 3px solid currentColor;
-  border-bottom: 1px solid currentColor;
+  height: calc(8 * var(--s));
+  border-top-width: 2px;
 }
-html.is-h .menu__book .book__band--head {
-  top: calc(44 * var(--u));
+.vol .book__band--head {
+  top: calc(26 * var(--s));
 }
-html.is-h .menu__book .book__band--foot {
-  top: auto;
-  bottom: calc(44 * var(--u));
-  border-top-width: 1px;
-  border-bottom-width: 3px;
+.vol .book__band--foot {
+  bottom: calc(26 * var(--s));
 }
-html.is-h .menu__book .book__no {
-  top: calc(96 * var(--u));
-  left: 50%;
-  width: calc(54 * var(--u));
-  height: calc(54 * var(--u));
-  font-size: max(11px, calc(14 * var(--u)));
-  transform: translateX(-50%);
+.vol .book__no {
+  top: calc(58 * var(--s));
+  width: calc(var(--bw) * 0.36 * var(--s));
+  height: calc(var(--bw) * 0.36 * var(--s));
+  font-size: max(8px, calc(var(--bw) * 0.1 * var(--s)));
 }
-html.is-h .menu__title-mob {
-  display: none;
+.vol .book__title {
+  top: calc(120 * var(--s));
+  font-size: calc(var(--fs) * var(--s));
 }
-html.is-h .menu__book .menu__title-desk {
-  display: block;
-  top: calc(184 * var(--u));
-  left: 50%;
-  writing-mode: vertical-rl;
-  transform: translateX(-50%);
-  font-size: calc(var(--fs) * var(--u));
-  line-height: 0.98;
+.vol .book__mark {
+  bottom: calc(46 * var(--s));
+  font-size: calc(var(--bw) * 0.17 * var(--s));
 }
-.menu__line {
-  display: block;
+
+/* the plank: a front edge, a top surface, a shadow beneath */
+.shelf__plank {
+  position: relative;
+  width: min(100vw, calc(1180 * var(--s)));
+  height: calc(26 * var(--s));
+  margin-top: -1px;
+  background: linear-gradient(180deg, #5b4430 0%, #4a3626 30%, #36271b 100%);
+  box-shadow:
+    inset 0 2px 0 rgb(255 225 180 / 0.18),
+    0 calc(30 * var(--s)) calc(40 * var(--s)) rgb(0 0 0 / 0.55);
 }
-/* on a spine this wide, author and imprint sit across the foot */
-html.is-h .menu__book .book__author {
-  display: block;
-  bottom: calc(150 * var(--u));
-  writing-mode: horizontal-tb;
-  font-size: max(9px, calc(11 * var(--u)));
-}
-html.is-h .menu__book .book__mark {
-  display: block;
-  bottom: calc(80 * var(--u));
-  font-size: calc(30 * var(--u));
+.shelf__plank::before {
+  /* the shelf top, seen from slightly above */
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: calc(10 * var(--s));
+  background: linear-gradient(180deg, #2a1f16, #6a5038);
+  z-index: -1;
 }
 </style>

@@ -13,6 +13,11 @@ const props = withDefaults(
 )
 
 const entry = computed(() => img(props.id))
+/** intrinsic size for the optimiser: 1600px on the long edge, at the slot's ratio */
+const dims = computed(() => {
+  const [w, h] = entry.value.ratio
+  return w >= h ? { w: 1600, h: Math.round((1600 * h) / w) } : { w: Math.round((1600 * w) / h), h: 1600 }
+})
 const ratioLabel = computed(() => {
   const [w, h] = entry.value.ratio
   const r = w / h
@@ -31,8 +36,8 @@ const ratioLabel = computed(() => {
       v-if="entry.src"
       :src="entry.src"
       :alt="entry.alt"
-      :width="entry.ratio[0]"
-      :height="entry.ratio[1]"
+      :width="dims.w"
+      :height="dims.h"
       :sizes="sizes"
       :loading="eager ? 'eager' : 'lazy'"
       :fetchpriority="eager ? 'high' : undefined"

@@ -200,8 +200,7 @@ i {
   html:not(.is-h) .connect__title {
     font-size: 180px;
   }
-  html:not(.is-h) .gallery__heading,
-  html:not(.is-h) .gallery__grid {
+  html:not(.is-h) .gallery {
     padding-inline: max(24px, calc((100vw - 760px) / 2));
   }
 }

@@ -23,7 +23,7 @@ useHead({
   script: [
     {
       tagPosition: 'head',
-      innerHTML: `(function(d){d.classList.add('js','is-loading');if(matchMedia('${H_QUERY}').matches)d.classList.add('is-h')})(document.documentElement)`,
+      innerHTML: `(function(d){try{history.scrollRestoration='manual'}catch(e){}d.classList.add('js','is-loading');if(matchMedia('${H_QUERY}').matches)d.classList.add('is-h')})(document.documentElement)`,
     },
   ],
 })
@@ -42,14 +42,20 @@ useSeoMeta({
 
 onMounted(async () => {
   book.init()
+  // Hide the hero type while the loader still covers it, so it can grow in
+  if (!book.state.reduced) {
+    gsap.set('[data-hero-char]', { scaleY: 0, transformOrigin: '50% 100%' })
+    gsap.set('[data-hero-fade]', { autoAlpha: 0 })
+  }
   await book.whenReady()
   // Hero: the name grows up out of the page, then the small type settles in
   if (!book.state.reduced) {
     gsap.fromTo(
       '[data-hero-char]',
       { scaleY: 0, transformOrigin: '50% 100%' },
-      { scaleY: 1, duration: 1.3, ease: 'expo.out', stagger: 0.05 },
+      { scaleY: 1, duration: 1.6, ease: 'expo.out', stagger: 0.07, delay: 0.15 },
     )
+    gsap.fromTo('[data-hero-bg]', { scale: 1.18 }, { scale: 1, duration: 2.4, ease: 'expo.out' })
     gsap.fromTo('[data-hero-fade]', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 1.2, ease: 'expo.out', delay: 0.5 })
   }
   initReveals()

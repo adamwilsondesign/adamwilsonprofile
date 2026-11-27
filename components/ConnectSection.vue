@@ -23,6 +23,7 @@ const paths = computed(() =>
     class="connect r-surface"
     data-register="surface"
     :data-spine-index="index"
+    data-anchor="end"
     aria-labelledby="connect-title"
     data-chapter
   >

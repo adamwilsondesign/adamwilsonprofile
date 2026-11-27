@@ -23,7 +23,7 @@ defineExpose({ setWindow })
 function measure() {
   const isH = book.state.mode === 'h'
   const s = book.scroll()
-  const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--band')) / 80 || 1
+  const u = unitPx()
   inset = 45 * u
   win.right = win.right || window.innerWidth
   regions = [...document.querySelectorAll<HTMLElement>('#main [data-register]')].map((el) => {

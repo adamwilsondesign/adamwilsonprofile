@@ -44,17 +44,42 @@ onMounted(() => {
       })
       gsap.to(box.value, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.75, ease: 'expo.out' })
     }
+    let px = -1
+    let py = -1
+    let lastScroll = book.scroll()
+    let suppressed = false
     const move = (e: PointerEvent) => {
-      xTo(e.clientX + 24)
-      yTo(e.clientY - 24)
+      if (Math.abs(e.clientX - px) + Math.abs(e.clientY - py) > 2) suppressed = false
+      px = e.clientX
+      py = e.clientY
+      xTo(px + 24)
+      yTo(py - 24)
       const t = (e.target as HTMLElement)?.closest?.('[data-thumb]') as HTMLElement | null
-      show(t?.dataset.thumb ?? null)
+      show(suppressed ? null : (t?.dataset.thumb ?? null))
     }
+    // Clicking a spine scrolls the book under a still cursor: hide at once,
+    // and while scrolling, re-check what is actually under the pointer.
+    const click = (e: MouseEvent) => {
+      if ((e.target as HTMLElement)?.closest?.('[data-thumb]')) {
+        suppressed = true
+        show(null)
+      }
+    }
+    const offTick = book.onTick((scroll) => {
+      if (Math.abs(scroll - lastScroll) < 0.5 || px < 0) return
+      lastScroll = scroll
+      if (suppressed) return show(null)
+      const t = document.elementFromPoint(px, py)?.closest('[data-thumb]') as HTMLElement | null
+      show(t?.dataset.thumb ?? null)
+    })
     window.addEventListener('pointermove', move, { passive: true })
+    window.addEventListener('click', click, true)
     const leave = () => show(null)
     document.documentElement.addEventListener('pointerleave', leave)
     cleanup = () => {
+      offTick()
       window.removeEventListener('pointermove', move)
+      window.removeEventListener('click', click, true)
       document.documentElement.removeEventListener('pointerleave', leave)
     }
   })

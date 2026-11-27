@@ -91,7 +91,7 @@ export const chapters: Chapter[] = [
       { type: 'media', register: 'surface', image: 'work-studio' },
       { type: 'setList', register: 'surface', lead: firstsSetList.lead, items: firstsSetList.items },
       { type: 'mediaCaption', register: 'surface', image: 'work-hardware', heading: copy.D.heading, paragraphs: copy.D.paragraphs },
-      { type: 'logos', register: 'surface', label: 'Built with, built for, bought by', logos: clientsD },
+      { type: 'logos', register: 'surface', label: 'Built with, built for', logos: clientsD },
       { type: 'boxed', register: 'surface', image: 'work-boxed' },
       { type: 'gallery', register: 'surface', heading: 'The work' },
     ],

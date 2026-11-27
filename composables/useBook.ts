@@ -30,6 +30,18 @@ const state = reactive({
   galleryIndex: null as number | null,
 })
 
+/**
+ * The layout unit in px, mirroring the CSS (tokens.css): in the book,
+ * --u = min(100vh / 900, 100vw / 1440); elsewhere 1. Computed here rather
+ * than read from the custom property, which comes back as an unparsed calc().
+ */
+export function unitPx(): number {
+  if (typeof window === 'undefined' || !document.documentElement.classList.contains('is-h')) return 1
+  return Math.min(window.innerHeight / 900, window.innerWidth / 1440)
+}
+/** Width of one chapter spine in px */
+export const bandPx = () => 80 * unitPx()
+
 let lenis: Lenis | null = null
 let initialised = false
 const tickers = new Set<TickFn>()
@@ -130,9 +142,10 @@ function onKey(e: KeyboardEvent) {
 function onFocusIn(e: FocusEvent) {
   if (state.mode !== 'h' || !lenis || state.locks > 0) return
   const el = e.target as HTMLElement
-  if (!el?.getBoundingClientRect || el.closest('[data-fixed-ui],[data-focus-managed]')) return
+  // chapters receive focus programmatically after navigation: leave the scroll alone
+  if (!el?.getBoundingClientRect || el.matches('[data-chapter]') || el.closest('[data-fixed-ui],[data-focus-managed]')) return
   const r = el.getBoundingClientRect()
-  const band = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--band')) || 80
+  const band = bandPx()
   const W = window.innerWidth
   // The browser may already have jumped natively to the element, so measure
   // from the live scroll position (Lenis catches up a frame later).
@@ -149,8 +162,13 @@ function targetFor(id: string): number | null {
   const el = document.getElementById(id)
   if (!el) return null
   if (state.mode === 'h') {
+    // Sections marked data-anchor="end" (Connect) sit at the end of the book:
+    // anchor to their trailing edge, so arriving there never pulls them back
+    if (el.dataset.anchor === 'end') {
+      return Math.max(0, document.documentElement.scrollWidth - window.innerWidth)
+    }
     const stackIndex = Number(el.dataset.spineIndex ?? 0)
-    const band = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--band')) || 80
+    const band = bandPx()
     return el.offsetLeft - stackIndex * band
   }
   return el.getBoundingClientRect().top + window.scrollY
@@ -198,6 +216,9 @@ function unlock() {
 
 function init() {
   if (initialised || typeof window === 'undefined') return
+  // Always open on the hero: never restore a mid-book scroll on reload
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+  if (!location.hash) window.scrollTo(0, 0)
   gsap.registerPlugin(ScrollTrigger)
   applyMode()
   initialised = true
@@ -229,6 +250,8 @@ function markReady() {
   measureAll()
   const hash = decodeURIComponent(location.hash.slice(1))
   if (hash) scrollToId(hash, { immediate: true })
+  else if (lenis) lenis.scrollTo(0, { immediate: true, force: true })
+  else window.scrollTo(0, 0)
   readyResolve()
 }
 

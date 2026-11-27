@@ -4,12 +4,11 @@
  * Cloth weave + curvature are pure CSS; foil is a gilt sheen when .is-metal.
  */
 .book {
-  --cloth: #e6dcc6;
-  --foil: #6b1e1a;
   position: relative;
   overflow: hidden;
-  color: var(--foil);
-  background-color: var(--cloth);
+  /* --cloth / --foil come from the element or an ancestor */
+  color: var(--foil, #6b1e1a);
+  background-color: var(--cloth, #e6dcc6);
   background-image:
     /* curvature: dark at the hinges, a soft highlight off-centre */
     linear-gradient(
@@ -113,10 +112,10 @@
 .book.is-metal .book__mark {
   background-image: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--foil) 70%, #fff) 0%,
-    var(--foil) 38%,
-    color-mix(in srgb, var(--foil) 75%, #000) 62%,
-    color-mix(in srgb, var(--foil) 85%, #fff) 100%
+    color-mix(in srgb, var(--foil, #c9a457) 70%, #fff) 0%,
+    var(--foil, #c9a457) 38%,
+    color-mix(in srgb, var(--foil, #c9a457) 75%, #000) 62%,
+    color-mix(in srgb, var(--foil, #c9a457) 85%, #fff) 100%
   );
   -webkit-background-clip: text;
   background-clip: text;

@@ -7,6 +7,15 @@
 import type { Page } from '~/content/chapters'
 
 defineProps<{ page: Page; chapterTitleId?: string }>()
+
+/**
+ * Logo grids never leave a part-filled row: pick a column count that divides
+ * the logo count (8 → 4×2, 9 → 3×3, 6 → 3×2, 5 → 5×1). Mobile prefers 2 or 3.
+ */
+const colsFor = (n: number, options: number[]) => options.find((c) => n % c === 0)
+const logoGrid = (n: number) => ({ '--cols': colsFor(n, [4, 3, 5, 2]) ?? n, '--cols-m': colsFor(n, [2, 3]) ?? 2 })
+/** phones: when 2 or 3 don't divide the count, the last logo spans the row */
+const oddOnMobile = (n: number) => colsFor(n, [2, 3]) === undefined
 </script>
 
 <template>
@@ -114,14 +123,15 @@ defineProps<{ page: Page; chapterTitleId?: string }>()
   <div
     v-else-if="page.type === 'logos'"
     class="pg pg--logos"
-    :class="[`r-${page.register}`, { 'is-wide': page.logos.length > 6 }]"
+    :class="[`r-${page.register}`, { 'is-odd-m': oddOnMobile(page.logos.length) }]"
+    :style="logoGrid(page.logos.length)"
     :data-register="page.register"
   >
     <div class="pg-logos__inner">
       <p class="label pg-heading" data-reveal="text">{{ page.label }}</p>
       <ul class="pg-logos__grid" :aria-label="page.label">
         <li v-for="slug in page.logos" :key="slug" data-reveal="media">
-          <LogoMark :slug="slug" :size="page.logos.length > 6 ? 46 : 54" />
+          <LogoMark :slug="slug" :size="48" />
         </li>
       </ul>
     </div>
@@ -160,11 +170,7 @@ defineProps<{ page: Page; chapterTitleId?: string }>()
     :data-register="page.register"
   >
     <div class="pg-book__cover" data-reveal="media">
-      <MediaImage :id="page.image" sizes="lg:30vw 100vw" />
-      <div class="pg-book__jacket" aria-hidden="true">
-        <span class="label">Adam Wilson</span>
-        <span class="ff-display pg-book__jacket-title">Agency<br>Confidential</span>
-      </div>
+      <ClothBook :title="page.title" author="Adam Wilson" :image="page.image" />
     </div>
     <div class="pg-book__body">
       <p class="label pg-book__status" data-reveal="text">{{ page.status }}</p>
@@ -281,21 +287,30 @@ defineProps<{ page: Page; chapterTitleId?: string }>()
   font-size: 30px;
   line-height: 1.1;
 }
+/* a credits board: hairline rules between cells (1px gaps over the rule colour) */
 .pg-logos__grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  border-top: 1px solid var(--line);
+  grid-template-columns: repeat(var(--cols-m), minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border-block: 1px solid var(--line);
 }
 .pg-logos__grid li {
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 96px;
-  padding: 18px 12px;
-  border-bottom: 1px solid var(--line);
+  padding: 18px 10px;
+  background: var(--bg);
 }
-.pg-logos__grid li:nth-child(odd) {
-  border-right: 1px solid var(--line);
+.pg-logos__grid li :deep(.logo-mark) {
+  max-width: 100%;
+}
+.pg--logos.is-odd-m .pg-logos__grid li:last-child {
+  grid-column: 1 / -1;
+}
+html.is-h .pg--logos.is-odd-m .pg-logos__grid li:last-child {
+  grid-column: auto;
 }
 .pg-venture__logos {
   margin-top: 22px;
@@ -319,24 +334,7 @@ defineProps<{ page: Page; chapterTitleId?: string }>()
 }
 .pg-book__cover {
   position: relative;
-  width: 64%;
-  margin: 0 auto 36px;
-  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.45);
-}
-.pg-book__jacket {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 18px;
-  background: var(--crew-bg);
-  color: var(--crew-ink);
-}
-.pg-book__jacket-title {
-  font-size: min(40px, 7vw);
-  line-height: 0.88;
+  padding: 24px 0 56px;
 }
 .pg-book__status {
   color: var(--accent);
@@ -484,31 +482,22 @@ html.is-h .pg-story__text {
   margin-bottom: calc(250 * var(--u));
 }
 
-/* logo grid: a credits board of hairline cells */
+/* logo grid: cells ~230u wide, the panel sized to the column count */
 html.is-h .pg--logos {
-  width: calc(760 * var(--u));
+  width: calc((var(--cols) * 230 + 220) * var(--u));
   display: flex;
   align-items: center;
   padding: 0 calc(110 * var(--u));
 }
-html.is-h .pg--logos.is-wide {
-  width: calc(1000 * var(--u));
-}
 html.is-h .pg-logos__inner {
   width: 100%;
 }
-html.is-h .pg--logos.is-wide .pg-logos__grid {
-  grid-template-columns: repeat(3, 1fr);
+html.is-h .pg-logos__grid {
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
 }
 html.is-h .pg-logos__grid li {
-  min-height: calc(132 * var(--u));
+  min-height: calc(150 * var(--u));
   padding: calc(24 * var(--u));
-}
-html.is-h .pg--logos.is-wide .pg-logos__grid li:nth-child(odd) {
-  border-right: 0;
-}
-html.is-h .pg--logos.is-wide .pg-logos__grid li:not(:nth-child(3n)) {
-  border-right: 1px solid var(--line);
 }
 html.is-h .pg-venture__logos {
   margin-top: calc(32 * var(--u));
@@ -547,13 +536,7 @@ html.is-h .pg--book {
 }
 html.is-h .pg-book__cover {
   width: 100%;
-  margin: 0;
-}
-html.is-h .pg-book__jacket {
-  padding: calc(28 * var(--u));
-}
-html.is-h .pg-book__jacket-title {
-  font-size: calc(42 * var(--u));
+  padding: 0;
 }
 html.is-h .pg-book__title {
   font-size: calc(84 * var(--u));
@@ -561,6 +544,6 @@ html.is-h .pg-book__title {
 }
 
 html.is-h .pg--gallery {
-  width: calc(1173 * var(--u));
+  width: calc(1760 * var(--u));
 }
 </style>

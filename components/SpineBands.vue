@@ -19,7 +19,7 @@ let starts: number[] = []
 let band = 80
 
 function measure() {
-  band = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--band')) || 80
+  band = bandPx()
   starts = allSpines.map((s) => document.getElementById(s.id)?.offsetLeft ?? 0)
 }
 
@@ -32,7 +32,8 @@ function update(scroll: number) {
     const start = starts[i]! - scroll
     const minX = i * band
     const x = i < STACK ? Math.min(Math.max(start, minX), W - (STACK - i) * band) : Math.max(start, minX)
-    el.style.transform = `translate3d(${x}px,0,0)`
+    // whole pixels (the 1px overlap in CSS hides any seam between spines)
+    el.style.transform = `translate3d(${Math.round(x)}px,0,0)`
     const stuckLeft = x <= minX + 0.5
     el.classList.toggle('is-stuck', stuckLeft)
     if (x < W / 2) left = Math.max(left, x + band)
@@ -97,7 +98,7 @@ html.is-h .spines {
   position: absolute;
   top: 0;
   left: 0;
-  width: var(--band);
+  width: calc(var(--band) + 1px);
   height: 100vh;
   pointer-events: auto;
   will-change: transform;
