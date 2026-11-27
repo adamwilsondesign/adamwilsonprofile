@@ -31,18 +31,21 @@ onMounted(() => {
       if (id === current) return
       current = id
       if (!box.value) return
+      // overwrite: the latest state wins. Without it a quick pass over a spine
+      // let the slower "open" tween finish after the "close", leaving the
+      // image stuck open and following the cursor.
       if (!id) {
-        gsap.to(box.value, { clipPath: 'inset(50% 50% 50% 50%)', duration: 0.5, ease: 'expo.out' })
+        gsap.to(box.value, { clipPath: 'inset(50% 50% 50% 50%)', duration: 0.5, ease: 'expo.out', overwrite: true })
         return
       }
       const i = ids.indexOf(id)
       pics.value.forEach((p, k) => {
         if (k === i) {
           gsap.set(p, { zIndex: 2, opacity: 1 })
-          gsap.fromTo(p, { scale: 1.5 }, { scale: 1, duration: 1.5, ease: 'expo.out' })
+          gsap.fromTo(p, { scale: 1.5 }, { scale: 1, duration: 1.5, ease: 'expo.out', overwrite: true })
         } else gsap.set(p, { zIndex: 1 })
       })
-      gsap.to(box.value, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.75, ease: 'expo.out' })
+      gsap.to(box.value, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.75, ease: 'expo.out', overwrite: true })
     }
     let px = -1
     let py = -1
