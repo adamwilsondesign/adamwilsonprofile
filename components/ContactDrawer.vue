@@ -7,7 +7,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { gsap } from 'gsap'
 import { contactPaths, type ContactPath } from '~/content/config'
 
-const book = useBook()
+const s = useSite()
 const root = ref<HTMLElement | null>(null)
 const panel = ref<HTMLElement | null>(null)
 const visible = ref(false)
@@ -30,9 +30,9 @@ async function open(id: string) {
   status.value = 'idle'
   errorMsg.value = ''
   visible.value = true
-  book.lock()
+  s.lock()
   await nextTick()
-  if (!book.state.reduced && panel.value && root.value) {
+  if (!s.state.reduced && panel.value && root.value) {
     gsap.fromTo(panel.value, { xPercent: 100 }, { xPercent: 0, duration: 0.9, ease: 'expo.out' })
     gsap.fromTo(root.value.querySelector('.drawer__scrim'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 })
   }
@@ -42,10 +42,10 @@ function close() {
   if (!visible.value) return
   const finish = () => {
     visible.value = false
-    book.state.contactPath = null
-    book.unlock()
+    s.state.contactPath = null
+    s.unlock()
   }
-  if (book.state.reduced || !panel.value || !root.value) return finish()
+  if (s.state.reduced || !panel.value || !root.value) return finish()
   gsap.to(root.value.querySelector('.drawer__scrim'), { autoAlpha: 0, duration: 0.4 })
   gsap.to(panel.value, { xPercent: 100, duration: 0.6, ease: 'expo.in', onComplete: finish })
 }
@@ -86,7 +86,7 @@ async function submit() {
 }
 
 watch(
-  () => book.state.contactPath,
+  () => s.state.contactPath,
   (id) => {
     if (id && !visible.value) open(id)
   },

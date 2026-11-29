@@ -2,20 +2,20 @@
 /**
  * The breath before the page begins. Server-rendered so it covers the page
  * from first paint (JS only: without JS there is no loader). Holds for
- * site.loaderHoldMs (and until fonts are ready), then lifts like a page
- * turning and hands over to the hero reveal.
+ * site.loaderHoldMs (and until fonts are ready), then lifts like a curtain
+ * and hands over to the hero reveal.
  */
 import { onMounted, ref } from 'vue'
 import { gsap } from 'gsap'
 import { site } from '~/content/config'
 
-const book = useBook()
+const s = useSite()
 const root = ref<HTMLElement | null>(null)
 const line = ref<HTMLElement | null>(null)
 const done = ref(false)
 
 onMounted(async () => {
-  const reduced = book.state.reduced
+  const reduced = s.state.reduced
   const hold = reduced ? Math.min(site.loaderHoldMs, 1200) : site.loaderHoldMs
   const start = performance.now()
 
@@ -29,19 +29,19 @@ onMounted(async () => {
   const finish = () => {
     done.value = true
     document.documentElement.classList.remove('is-loading')
-    book.markReady()
+    s.markReady()
   }
 
   if (reduced || !root.value) return finish()
 
-  const isH = book.state.mode === 'h'
   gsap
     .timeline({ onComplete: finish })
     .to(root.value.querySelectorAll('[data-loader-text]'), { autoAlpha: 0, duration: 0.4, ease: 'power2.out' })
     .to(
       root.value,
       {
-        clipPath: isH ? 'inset(0 100% 0 0)' : 'inset(0 0 100% 0)',
+        // the curtain lifts
+        clipPath: 'inset(0 0 100% 0)',
         duration: 1.1,
         ease: 'expo.inOut',
       },
@@ -50,7 +50,7 @@ onMounted(async () => {
     // hand off to the hero a beat before the curtain clears
     .add(() => {
       document.documentElement.classList.remove('is-loading')
-      book.markReady()
+      s.markReady()
     }, '-=0.55')
 })
 </script>

@@ -7,7 +7,7 @@
 import { onMounted, onBeforeUnmount, ref } from 'vue'
 import { gsap } from 'gsap'
 
-const book = useBook()
+const s = useSite()
 const enabled = ref(false)
 const dot = ref<HTMLElement | null>(null)
 const text = ref<HTMLElement | null>(null)
@@ -16,7 +16,7 @@ const label = ref('')
 let cleanup = () => {}
 
 onMounted(() => {
-  if (!window.matchMedia('(pointer: fine)').matches || book.state.reduced) return
+  if (!window.matchMedia('(pointer: fine)').matches || s.state.reduced) return
   enabled.value = true
   requestAnimationFrame(() => {
     if (!dot.value || !text.value) return

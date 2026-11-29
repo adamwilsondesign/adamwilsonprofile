@@ -1,55 +1,82 @@
 /**
- * Client and partner logos (public/logos/<slug>.svg). Generated: each SVG is
- * normalised to a single ink with white artwork as cut-outs and a viewBox
- * cropped to the artwork. They render through a CSS mask, so every logo takes
- * the surrounding text colour: one uniform colour across the site.
- * Replace "Typeset stand-in" files with official vectors when available.
+ * Logos. Each entry: name, file in /public/logos (or null), approved, aspect
+ * (width / height of the artwork, from the file).
+ *
+ * `approved: true` renders the SVG through a CSS mask, so every logo takes
+ * the surrounding ink. Anything without an approved file renders as a neat
+ * typeset wordmark placeholder. Adam to confirm or replace files; never use
+ * the Olympic rings.
  */
 export interface Logo {
   name: string
-  /** width / height of the artwork */
-  aspect: number
-  source: string
+  file: string | null
+  approved: boolean
+  aspect: number | null
 }
 
 export const logos = {
-  amazon: { name: "Amazon", aspect: 1.099, source: "Simple Icons (CC0)" },
-  anthropic: { name: "Anthropic", aspect: 1.407, source: "Simple Icons (CC0)" },
-  antler: { name: "Antler", aspect: 3.933, source: "Official website" },
-  artinstitute: { name: "Vancouver Art Institute", aspect: 6.093, source: "Official website" },
-  atimi: { name: "Atimi", aspect: 2.947, source: "Typeset stand-in — TODO: Adam" },
-  berkeley: { name: "UC Berkeley", aspect: 3.112, source: "Wikimedia Commons" },
-  bloomberg: { name: "Bloomberg", aspect: 4.994, source: "Wikimedia Commons" },
-  cognizant: { name: "Cognizant", aspect: 4.348, source: "Simple Icons (CC0)" },
-  coinbase: { name: "Coinbase", aspect: 5.132, source: "Simple Icons (CC0)" },
-  discord: { name: "Discord", aspect: 1.304, source: "Simple Icons (CC0)" },
-  disney: { name: "Disney", aspect: 2.352, source: "Wikimedia Commons" },
-  epicgames: { name: "Epic Games", aspect: 0.864, source: "Simple Icons (CC0)" },
-  figma: { name: "Figma", aspect: 0.701, source: "Simple Icons (CC0)" },
-  generalelectric: { name: "GE", aspect: 1.000, source: "Simple Icons (CC0)" },
-  googlegemini: { name: "Google Gemini", aspect: 4.158, source: "Wikimedia Commons (wordmark, flattened)" },
-  headstream: { name: "Headstream", aspect: 6.134, source: "Typeset stand-in — TODO: Adam" },
-  junglescout: { name: "Jungle Scout", aspect: 6.441, source: "Typeset stand-in — TODO: Adam" },
-  lifung: { name: "Li & Fung", aspect: 5.613, source: "Official website" },
-  lululemon: { name: "Lululemon", aspect: 1.007, source: "Wikimedia Commons (mark re-traced)" },
-  nyse: { name: "New York Stock Exchange", aspect: 1.974, source: "Wikimedia Commons" },
-  oculus: { name: "Oculus", aspect: 1.635, source: "Simple Icons (CC0)" },
-  olympics: { name: "Olympics", aspect: 2.186, source: "Wikimedia Commons" },
-  openai: { name: "OpenAI", aspect: 0.987, source: "Simple Icons (CC0)" },
-  redbull: { name: "Red Bull", aspect: 1.739, source: "Simple Icons (CC0)" },
-  reddit: { name: "Reddit", aspect: 1.000, source: "Simple Icons (CC0)" },
-  rtfkt: { name: "RTFKT", aspect: 3.155, source: "Typeset stand-in — TODO: Adam" },
-  samsung: { name: "Samsung", aspect: 5.899, source: "Simple Icons (CC0)" },
-  shell: { name: "Shell", aspect: 1.076, source: "Simple Icons (CC0)" },
-  shopify: { name: "Shopify", aspect: 0.882, source: "Simple Icons (CC0)" },
-  techstars: { name: "Techstars", aspect: 3.978, source: "Typeset stand-in — TODO: Adam" },
-  tufts: { name: "Tufts", aspect: 2.281, source: "Official website" },
-  ubc: { name: "UBC", aspect: 1.968, source: "Typeset stand-in — TODO: Adam" },
-  underarmour: { name: "Under Armour", aspect: 1.676, source: "Simple Icons (CC0)" },
-  uniqlo: { name: "Uniqlo", aspect: 1.000, source: "Simple Icons (CC0)" },
-  verizon: { name: "Verizon", aspect: 0.837, source: "Simple Icons (CC0)" },
-  vfs: { name: "Vancouver Film School", aspect: 2.959, source: "Official website" },
-  yale: { name: "Yale", aspect: 1.000, source: "Simple Icons (CC0)" },
+  anthropic: { name: "Anthropic", file: "/logos/anthropic.svg", approved: true, aspect: 1.407 },
+  shopify: { name: "Shopify", file: "/logos/shopify.svg", approved: true, aspect: 0.882 },
+  figma: { name: "Figma", file: "/logos/figma.svg", approved: true, aspect: 0.701 },
+  nike: { name: "Nike", file: "/logos/nike.svg", approved: true, aspect: 2.757 },
+  disney: { name: "Disney", file: "/logos/disney.svg", approved: true, aspect: 2.352 },
+  amazon: { name: "Amazon", file: "/logos/amazon.svg", approved: true, aspect: 1.099 },
+  google: { name: "Google", file: "/logos/google.svg", approved: true, aspect: 0.975 },
+  bloomberg: { name: "Bloomberg", file: "/logos/bloomberg.svg", approved: true, aspect: 4.994 },
+  nyse: { name: "New York Stock Exchange", file: "/logos/nyse.svg", approved: true, aspect: 1.974 },
+  verizon: { name: "Verizon", file: "/logos/verizon.svg", approved: true, aspect: 0.837 },
+  samsung: { name: "Samsung", file: "/logos/samsung.svg", approved: true, aspect: 5.899 },
+  redbull: { name: "Red Bull", file: "/logos/redbull.svg", approved: true, aspect: 1.739 },
+  epicgames: { name: "Epic Games", file: "/logos/epicgames.svg", approved: true, aspect: 0.864 },
+  paramount: { name: "Paramount", file: "/logos/paramount.svg", approved: true, aspect: 1.234 },
+  coinbase: { name: "Coinbase", file: "/logos/coinbase.svg", approved: true, aspect: 5.132 },
+  reddit: { name: "Reddit", file: "/logos/reddit.svg", approved: true, aspect: 1.000 },
+  discord: { name: "Discord", file: "/logos/discord.svg", approved: true, aspect: 1.304 },
+  niantic: { name: "Niantic", file: "/logos/niantic.svg", approved: true, aspect: 0.771 },
+  magicleap: { name: "Magic Leap", file: "/logos/magicleap.svg", approved: true, aspect: 3.581 },
+  lululemon: { name: "Lululemon", file: "/logos/lululemon.svg", approved: true, aspect: 1.007 },
+  openai: { name: "OpenAI", file: "/logos/openai.svg", approved: true, aspect: 0.987 },
+  googlegemini: { name: "Google Gemini", file: "/logos/googlegemini.svg", approved: true, aspect: 4.158 },
+  generalelectric: { name: "GE", file: "/logos/generalelectric.svg", approved: true, aspect: 1.000 },
+  shell: { name: "Shell", file: "/logos/shell.svg", approved: true, aspect: 1.076 },
+  oculus: { name: "Oculus", file: "/logos/oculus.svg", approved: true, aspect: 1.635 },
+  uniqlo: { name: "Uniqlo", file: "/logos/uniqlo.svg", approved: true, aspect: 1.000 },
+  underarmour: { name: "Under Armour", file: "/logos/underarmour.svg", approved: true, aspect: 1.676 },
+  universal: { name: "Universal", file: "/logos/universal.svg", approved: true, aspect: 1.859 },
+  rtfkt: { name: "RTFKT", file: null, approved: false, aspect: null }, // TODO: Adam: approved SVG
+  gamestop: { name: "GameStop", file: "/logos/gamestop.svg", approved: true, aspect: 4.478 },
+  opensea: { name: "OpenSea", file: "/logos/opensea.svg", approved: true, aspect: 1.000 },
+  moonpay: { name: "MoonPay", file: null, approved: false, aspect: null }, // TODO: Adam: approved SVG
+  ro: { name: "Ro", file: null, approved: false, aspect: null }, // TODO: Adam: approved SVG
+  classdojo: { name: "ClassDojo", file: null, approved: false, aspect: null }, // TODO: Adam: approved SVG
+  nooks: { name: "Nooks", file: null, approved: false, aspect: null }, // TODO: Adam: approved SVG
+  mercedes: { name: "Mercedes F1", file: "/logos/mercedes.svg", approved: true, aspect: 1.000 },
+  nba: { name: "NBA", file: "/logos/nba.svg", approved: true, aspect: 0.452 },
+  nhl: { name: "NHL", file: "/logos/nhl.svg", approved: true, aspect: 0.884 },
+  lifung: { name: "Li & Fung", file: "/logos/lifung.svg", approved: true, aspect: 5.613 },
+  junglescout: { name: "Jungle Scout", file: null, approved: false, aspect: null }, // TODO: Adam: approved SVG
+  tempursealy: { name: "Tempur Sealy", file: null, approved: false, aspect: null }, // TODO: Adam: approved SVG
+  techstars: { name: "Techstars LA", file: null, approved: false, aspect: null }, // TODO: Adam: approved SVG
+  antler: { name: "Antler", file: "/logos/antler.svg", approved: true, aspect: 3.933 },
+  headstream: { name: "Headstream", file: null, approved: false, aspect: null }, // TODO: Adam: approved SVG
+  artinstitute: { name: "Vancouver Art Institute", file: "/logos/artinstitute.svg", approved: true, aspect: 6.093 },
+  vfs: { name: "Vancouver Film School", file: "/logos/vfs.svg", approved: true, aspect: 2.959 },
+  berkeley: { name: "UC Berkeley", file: "/logos/berkeley.svg", approved: true, aspect: 3.112 },
 } satisfies Record<string, Logo>
 
 export type LogoSlug = keyof typeof logos
+
+/** "Those I've cooked with.", rendered in this order */
+export const wall: LogoSlug[] = [
+  'anthropic', 'shopify', 'figma', 'nike', 'disney', 'amazon', 'google', 'bloomberg', 'nyse', 'verizon',
+  'samsung', 'redbull', 'epicgames', 'paramount', 'coinbase', 'reddit', 'discord', 'niantic', 'magicleap', 'lululemon',
+]
+
+/** Reserve list: kept in data, not rendered */
+export const reserve: LogoSlug[] = [
+  'openai', 'googlegemini', 'generalelectric', 'shell', 'oculus', 'uniqlo', 'underarmour', 'universal', 'rtfkt',
+  'gamestop', 'opensea', 'moonpay', 'ro', 'classdojo', 'nooks', 'mercedes', 'nba', 'nhl',
+]
+
+/** Mentorship row */
+export const mentorshipLogos: LogoSlug[] = ['techstars', 'antler', 'headstream', 'artinstitute', 'vfs', 'berkeley']

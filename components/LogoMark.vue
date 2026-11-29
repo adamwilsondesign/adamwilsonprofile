@@ -1,10 +1,11 @@
 <script setup lang="ts">
 /**
- * One client/partner logo, drawn through a CSS mask so it always takes the
- * current text colour (uniform across the site, both registers).
+ * One logo. Approved SVGs are drawn through a CSS mask so they take the
+ * current text colour (uniform across the site). Anything without an
+ * approved file renders as a typeset wordmark placeholder.
  * Sized by optical area: wide wordmarks get shorter, square marks taller,
  * so a row of mixed logos reads as even weight. `size` is the target height
- * of a square mark, in px (or --u units in the book when `scaled`).
+ * of a square mark, in px.
  */
 import { computed } from 'vue'
 import { logos, type LogoSlug } from '~/content/logos'
@@ -12,7 +13,7 @@ import { logos, type LogoSlug } from '~/content/logos'
 const props = withDefaults(defineProps<{ slug: LogoSlug; size?: number }>(), { size: 40 })
 const logo = computed(() => logos[props.slug])
 const dims = computed(() => {
-  const a = logo.value.aspect
+  const a = logo.value.aspect ?? 4
   const h = props.size / Math.pow(a, 0.42)
   return { w: h * a, h }
 })
@@ -20,6 +21,7 @@ const dims = computed(() => {
 
 <template>
   <span
+    v-if="logo.approved && logo.file"
     class="logo-mark"
     role="img"
     :aria-label="logo.name"
@@ -27,10 +29,11 @@ const dims = computed(() => {
     :style="{
       '--w': dims.w.toFixed(1),
       '--h': dims.h.toFixed(1),
-      maskImage: `url(/logos/${slug}.svg)`,
-      WebkitMaskImage: `url(/logos/${slug}.svg)`,
+      maskImage: `url(${logo.file})`,
+      WebkitMaskImage: `url(${logo.file})`,
     }"
   />
+  <span v-else class="logo-word" :style="{ '--s': size }">{{ logo.name }}</span>
 </template>
 
 <style scoped>
@@ -44,8 +47,17 @@ const dims = computed(() => {
   mask: no-repeat center / contain;
   vertical-align: middle;
 }
-html.is-h .logo-mark {
-  width: calc(var(--w) * var(--u));
-  height: calc(var(--h) * var(--u));
+/* placeholder wordmark: neutral, so it never reads as the brand's own */
+.logo-word {
+  display: inline-block;
+  flex: none;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: calc(var(--s) * 0.34px);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: middle;
 }
 </style>

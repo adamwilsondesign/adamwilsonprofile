@@ -1,151 +1,149 @@
 <script setup lang="ts">
 /**
- * Persistent "Menu" and "Connect".
- * Desktop: they ride the open content window between the spine stacks (as on
- * the reference) and take the register of whatever page sits beneath them.
- * Mobile: fixed pills in the top corners.
+ * Sticky minimal header: wordmark, plain section links with an underline on
+ * the active section, and a thin scroll-progress line along the bottom edge.
+ * Below 1024px the links collapse to a Menu button.
  */
 import { onMounted, onBeforeUnmount, ref } from 'vue'
+import { nav, site } from '~/content/config'
 
-const book = useBook()
-const menuBtn = ref<HTMLElement | null>(null)
-const connectBtn = ref<HTMLElement | null>(null)
-
-let win = { left: 0, right: 0 }
-let regions: { a: number; b: number; reg: string }[] = []
-let inset = 45
-
-function setWindow(left: number, right: number) {
-  win = { left, right }
-}
-defineExpose({ setWindow })
+const s = useSite()
+const active = ref<string | null>(null)
+const bar = ref<HTMLElement | null>(null)
+let tops: { id: string; top: number }[] = []
 
 function measure() {
-  const isH = book.state.mode === 'h'
-  const s = book.scroll()
-  const u = unitPx()
-  inset = 45 * u
-  win.right = win.right || window.innerWidth
-  regions = [...document.querySelectorAll<HTMLElement>('#main [data-register]')].map((el) => {
-    const r = el.getBoundingClientRect()
-    return isH
-      ? { a: r.left + s, b: r.right + s, reg: el.dataset.register! }
-      : { a: r.top + s, b: r.bottom + s, reg: el.dataset.register! }
-  })
+  const y = s.scroll()
+  tops = nav
+    .map((n) => {
+      const el = document.getElementById(n.id)
+      return el ? { id: n.id, top: el.getBoundingClientRect().top + y } : null
+    })
+    .filter((t): t is { id: string; top: number } => !!t)
 }
 
-function regAt(pos: number) {
-  // last match wins: nested and overlapping panels come later in the DOM
-  let reg = 'surface'
-  for (const r of regions) if (pos >= r.a && pos < r.b) reg = r.reg
-  return reg
-}
-
-function paint(el: HTMLElement | null, reg: string) {
-  if (!el) return
-  if (el.dataset.reg !== reg) {
-    el.dataset.reg = reg
-    el.classList.toggle('r-crew', reg === 'crew')
-    el.classList.toggle('r-surface', reg !== 'crew')
-  }
-}
-
-function update(scroll: number) {
-  if (!menuBtn.value || !connectBtn.value) return
-  if (book.state.mode === 'h') {
-    const mx = win.left + inset
-    const cw = connectBtn.value.offsetWidth
-    const cx = win.right - inset - cw
-    menuBtn.value.style.transform = `translate3d(${mx}px,0,0)`
-    connectBtn.value.style.transform = `translate3d(${cx}px,0,0)`
-    paint(menuBtn.value, regAt(scroll + mx + 10))
-    paint(connectBtn.value, regAt(scroll + cx + cw / 2))
-  } else {
-    menuBtn.value.style.transform = ''
-    connectBtn.value.style.transform = ''
-    const reg = regAt(scroll + 30)
-    paint(menuBtn.value, reg)
-    paint(connectBtn.value, reg)
-  }
+function update(y: number) {
+  const max = document.documentElement.scrollHeight - window.innerHeight
+  if (bar.value) bar.value.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`
+  // the active section is the last one whose top has passed a line 35% down
+  const line = y + window.innerHeight * 0.35
+  let cur: string | null = null
+  for (const t of tops) if (t.top <= line) cur = t.id
+  // at the very bottom, the last section is active
+  if (max > 0 && y >= max - 2 && tops.length) cur = tops[tops.length - 1]!.id
+  if (cur !== active.value) active.value = cur
 }
 
 let offs: (() => void)[] = []
 onMounted(() => {
-  offs = [book.onMeasure(measure), book.onTick(update)]
+  offs = [s.onMeasure(measure), s.onTick(update)]
   measure()
-  update(book.scroll())
+  update(s.scroll())
 })
 onBeforeUnmount(() => offs.forEach((f) => f()))
 </script>
 
 <template>
-  <div class="site-header" :class="{ 'is-hidden': book.state.menuOpen }" data-fixed-ui>
-    <button
-      ref="menuBtn"
-      type="button"
-      class="hbtn label r-crew"
-      aria-haspopup="dialog"
-      :aria-expanded="book.state.menuOpen"
-      aria-controls="menu"
-      @click="book.state.menuOpen = true"
-    >
-      Menu
-    </button>
-    <a ref="connectBtn" href="#connect" class="hbtn label r-crew" @click.prevent="book.go('connect')">Connect</a>
-  </div>
+  <header class="site-header r-surface" data-site-header data-fixed-ui>
+    <div class="site-header__inner wrap">
+      <a href="#top" class="site-header__mark">{{ site.name }}</a>
+      <nav class="site-header__nav" aria-label="Sections">
+        <a
+          v-for="n in nav"
+          :key="n.id"
+          :href="`#${n.id}`"
+          class="site-header__link label"
+          :class="{ 'is-active': active === n.id }"
+          :aria-current="active === n.id ? 'true' : undefined"
+        >{{ n.label }}</a>
+      </nav>
+      <button
+        type="button"
+        class="site-header__menu label"
+        aria-haspopup="dialog"
+        :aria-expanded="s.state.menuOpen"
+        aria-controls="menu"
+        @click="s.state.menuOpen = true"
+      >
+        Menu
+      </button>
+    </div>
+    <span ref="bar" class="site-header__progress" aria-hidden="true" />
+  </header>
 </template>
 
 <style scoped>
 .site-header {
-  position: fixed;
-  top: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--header-h);
+  background: color-mix(in srgb, var(--surface-bg) 92%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--ink);
+  /* hairline track under the progress line */
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+}
+.site-header__mark {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  font-size: 22px;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+.site-header__nav {
+  display: none;
+  gap: 36px;
+}
+.site-header__link {
+  position: relative;
+  padding: 6px 0;
+  letter-spacing: 0.04em;
+}
+.site-header__link::after {
+  content: '';
+  position: absolute;
   left: 0;
   right: 0;
-  z-index: 50;
-  display: flex;
-  justify-content: space-between;
-  padding: 0 12px;
-  pointer-events: none;
-  transition: opacity var(--dur-fast);
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s var(--ease-out-expo);
 }
-.site-header.is-hidden {
-  /* opacity only: visibility:hidden would blur the Menu button, and focus
-     must be able to return to it when the menu closes */
-  opacity: 0;
-  pointer-events: none;
+.site-header__link:hover::after,
+.site-header__link.is-active::after {
+  transform: scaleX(1);
 }
-.site-header.is-hidden .hbtn {
-  pointer-events: none;
+.site-header__menu {
+  padding: 8px 0;
+  letter-spacing: 0.04em;
 }
-.hbtn {
-  pointer-events: auto;
-  padding: 9px 14px 8px;
-  border-radius: 999px;
-  color: var(--ink);
-  background: color-mix(in srgb, var(--bg) 55%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  transition: color 0.3s, background-color 0.3s;
-}
-
-html.is-h .site-header {
-  top: 0;
-  padding: 0;
-  display: block;
-}
-html.is-h .hbtn {
+.site-header__progress {
   position: absolute;
-  top: calc(45 * var(--u) - 2px);
   left: 0;
-  padding: 2px 0;
-  border-radius: 0;
-  background: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
   will-change: transform;
 }
-html.is-h .hbtn:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (min-width: 1024px) {
+  .site-header__nav {
+    display: flex;
+  }
+  .site-header__menu {
+    display: none;
+  }
 }
 </style>

@@ -19,32 +19,10 @@ body {
   line-height: 1.25;
 }
 
-/* Horizontal mode: the document itself is wide, one viewport tall */
-html.is-h {
-  height: 100%;
-  overflow-y: hidden;
-  /* the spines are the scroll indicator, as on the reference */
-  scrollbar-width: none;
-}
-html.is-h::-webkit-scrollbar {
-  display: none;
-}
-html.is-h body {
-  height: 100%;
-}
-
-html.is-h body {
-  overscroll-behavior: none;
-}
-
-/* Lenis */
+/* Lenis (vertical smooth scroll) */
 html.lenis,
 html.lenis body {
   height: auto;
-}
-html.is-h.lenis,
-html.is-h.lenis body {
-  height: 100%;
 }
 .lenis.lenis-smooth {
   scroll-behavior: auto !important;
@@ -106,9 +84,20 @@ i {
   color: var(--crew-bg);
 }
 
-/* SplitText: a word never wraps between its letters */
+/* SplitText wrappers */
 .rv-word {
   white-space: nowrap;
+}
+
+/* Section frame: generous space, a centred measure */
+.wrap {
+  width: 100%;
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.section {
+  padding-block: clamp(88px, 12vw, 168px);
 }
 
 /* Utilities */
@@ -174,33 +163,7 @@ i {
   }
 }
 
-/*
- * Vertical flow on wide screens (tablets, and desktops that prefer reduced
- * motion): a centred reading column, while page backgrounds stay full-bleed
- * so the surface/crew registers still read as bands.
- */
-@media (min-width: 768px) {
-  html:not(.is-h) .pg,
-  html:not(.is-h) .intro,
-  html:not(.is-h) .connect {
-    padding-inline: max(24px, calc((100vw - 760px) / 2));
-  }
-  html:not(.is-h) .pg--media {
-    padding: 0;
-  }
-  html:not(.is-h) .pg-media__frame {
-    aspect-ratio: 16 / 9;
-  }
-  html:not(.is-h) .pg--media.is-narrow .pg-media__frame {
-    width: 100%;
-  }
-  html:not(.is-h) .intro__title {
-    font-size: calc(var(--tsm) * 1.6px);
-  }
-  html:not(.is-h) .connect__title {
-    font-size: 180px;
-  }
-  html:not(.is-h) .gallery {
-    padding-inline: max(24px, calc((100vw - 760px) / 2));
-  }
+/* anchors land below the sticky header */
+section[id] {
+  scroll-margin-top: var(--header-h);
 }

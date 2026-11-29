@@ -1,29 +1,28 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
 import { gsap } from 'gsap'
-import { chapters } from '~/content/chapters'
 import { site } from '~/content/config'
-import { initReveals, initParallax } from '~/composables/useReveal'
+import { initReveals } from '~/composables/useReveal'
 
 const config = useRuntimeConfig()
-const book = useBook()
-const header = ref<{ setWindow: (l: number, r: number) => void } | null>(null)
-// Overlays load on first use; each stays mounted until its close animation ends
+const s = useSite()
+
+// The menu loads on first use and stays mounted until its close animation ends
 const menuMounted = ref(false)
 watch(
-  () => book.state.menuOpen,
+  () => s.state.menuOpen,
   (on) => {
     if (on) menuMounted.value = true
   },
 )
 
-// Set the layout mode and loading state before first paint (no layout flash).
+// Loading state and scroll restoration set before first paint
 useHead({
   title: site.title,
   script: [
     {
       tagPosition: 'head',
-      innerHTML: `(function(d){try{history.scrollRestoration='manual'}catch(e){}d.classList.add('js','is-loading');if(matchMedia('${H_QUERY}').matches)d.classList.add('is-h')})(document.documentElement)`,
+      innerHTML: `(function(d){try{history.scrollRestoration='manual'}catch(e){}d.classList.add('js','is-loading')})(document.documentElement)`,
     },
   ],
 })
@@ -37,30 +36,26 @@ useSeoMeta({
   ogUrl: config.public.siteUrl,
   ogImage: `${config.public.siteUrl}/og.png`, // TODO: Adam: replace public/og.png
   twitterCard: 'summary_large_image',
+  twitterTitle: site.title,
+  twitterDescription: site.description,
   themeColor: '#F4F1EA',
 })
 
 onMounted(async () => {
-  book.init()
-  // Hide the hero type while the loader still covers it, so it can grow in
-  if (!book.state.reduced) {
-    gsap.set('[data-hero-char]', { scaleY: 0, transformOrigin: '50% 100%' })
-    gsap.set('[data-hero-fade]', { autoAlpha: 0 })
+  s.init()
+  // Hide the hero type while the loader still covers it, so it can rise in
+  if (!s.state.reduced) {
+    gsap.set('[data-hero-char]', { yPercent: 105, opacity: 0 })
+    gsap.set('[data-hero-fade]', { autoAlpha: 0, y: 12 })
+    gsap.set('[data-hero-portrait]', { clipPath: 'inset(100% 0 0 0)' })
   }
-  await book.whenReady()
-  // Hero: the name grows up out of the page, then the small type settles in
-  if (!book.state.reduced) {
-    gsap.fromTo(
-      '[data-hero-char]',
-      { scaleY: 0, transformOrigin: '50% 100%' },
-      { scaleY: 1, duration: 1.6, ease: 'expo.out', stagger: 0.07, delay: 0.15 },
-    )
-    gsap.fromTo('[data-hero-bg]', { scale: 1.18 }, { scale: 1, duration: 2.4, ease: 'expo.out' })
-    gsap.fromTo('[data-hero-fade]', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 1.2, ease: 'expo.out', delay: 0.5 })
+  await s.whenReady()
+  if (!s.state.reduced) {
+    gsap.to('[data-hero-char]', { yPercent: 0, opacity: 1, duration: 1.4, ease: 'expo.out', stagger: 0.045, delay: 0.1 })
+    gsap.to('[data-hero-fade]', { autoAlpha: 1, y: 0, duration: 1.2, ease: 'expo.out', delay: 0.6, stagger: 0.08 })
+    gsap.to('[data-hero-portrait]', { clipPath: 'inset(0% 0 0 0)', duration: 1.6, ease: 'expo.inOut', delay: 0.15 })
   }
   initReveals()
-  initParallax()
-  book.onMeasure(() => initParallax())
 })
 </script>
 
@@ -69,19 +64,22 @@ onMounted(async () => {
     <a class="skip-link label" href="#main">Skip to content</a>
     <AppLoader />
     <AppCursor />
-    <HoverThumb />
-    <SiteHeader ref="header" />
-    <SpineBands @window="(l, r) => header?.setWindow(l, r)" />
+    <SiteHeader />
     <LazyMenuOverlay v-if="menuMounted" />
 
-    <main id="main" class="track" tabindex="-1">
+    <main id="main" tabindex="-1">
       <HeroSection />
-      <ChapterSection v-for="(chapter, i) in chapters" :key="chapter.id" :chapter="chapter" :index="i" />
-      <ConnectSection :index="chapters.length" />
+      <LogoWall />
+      <PositioningSection />
+      <WorkTimeline />
+      <SideProjects />
+      <ChefPart />
+      <MentorshipSection />
+      <BookBanner />
+      <ContactSection />
     </main>
 
-    <LazyWorkLightbox v-if="book.state.galleryIndex !== null" />
-    <LazyContactDrawer v-if="book.state.contactPath !== null" />
+    <LazyContactDrawer v-if="s.state.contactPath !== null" />
   </div>
 </template>
 
@@ -89,12 +87,7 @@ onMounted(async () => {
 html.is-loading {
   overflow: hidden;
 }
-html.is-h .track {
-  display: flex;
-  width: max-content;
-  height: 100vh;
-}
-.track:focus {
+#main:focus {
   outline: none;
 }
 </style>

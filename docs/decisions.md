@@ -92,3 +92,66 @@ There are 36 logos. Sources are recorded per logo in `content/logos.ts`:
 Every file was normalised the same way: one ink, white artwork inside coloured badges converted to cut-outs (in paint order), and the viewBox cropped to the artwork. Rows size logos by optical area, so wide wordmarks and square marks carry similar weight.
 
 These are third-party trademarks shown to credit clients and partners. Check each brand's usage guidelines before launch.
+
+---
+
+# Update: from book to product-leadership site (2026-11-29)
+
+The site changed purpose. It now shows product and design leadership for founders and hiring managers. Everything above this line describes the book version and is kept as history.
+
+## Calls made with Adam
+
+| Question | Call |
+|---|---|
+| Logos: download vs typeset placeholders | **Use the actual logos for now** (Adam's call, overriding the brief's "do not download"). Existing files are kept and new ones sourced the same way. Entries without a file render as typeset wordmarks. |
+| Loader and custom cursor | **Kept.** The loader's curtain now lifts upward, since there's no page turn any more. The hover images are gone, along with the spines they belonged to. |
+| Smooth scrolling | **Kept Lenis**, vertical only, and off under reduced motion. Native touch, keyboard and find-in-page still work. |
+| UC Berkeley in mentorship | **Kept** (Adam's call; not in the brief's list). |
+
+## Tradeoffs
+
+**Dropping horizontal scroll.** The page loses its old signature moment and gains clarity, scanability and accessibility, which matter more for hiring managers. The year rail beside the timeline replaces it as the distinctive interaction:
+
+- On desktop it's a sticky column with an ink bar on the active year.
+- On mobile it's a sticky horizontal strip under the header.
+
+The book code is deleted rather than hidden.
+
+**Logos.** Adam chose real logos for now, so `content/logos.ts` carries `approved: true` for every file present. The `approved` flag and the wordmark fallback are still in place for the day he swaps in approved files:
+
+- **Simple Icons (CC0):** Nike, Google, Niantic, OpenSea, NBA, NHL, Mercedes.
+- **Wikimedia Commons:** Paramount, Universal, GameStop.
+- **Official website:** Magic Leap.
+- **No vector found, so typeset wordmarks:** Tempur Sealy, Jungle Scout, RTFKT, Techstars LA, Headstream, MoonPay, Ro, ClassDojo, Nooks.
+
+The Olympic rings file is deleted. The wall normalises logos by optical area and puts each in a fixed-height cell, so real or replacement SVGs won't shift the layout.
+
+**Content stays in code.** The data shapes (`Role`, `SideProject`, `Logo`, `ContactPath`) are typed and isolated, ready for a CMS later.
+
+**Count-up.** It only animates the last number in a stat ("0 → $8M" counts the 8). It starts at 88% of the final value, runs 1.1s, skips values under 4 and anything without a number ("Emmy", "Acquired"), and is off under reduced motion.
+
+**Removed anecdotes.** They're deleted from the content files, not just hidden. They'll live on the future book subsite.
+
+**Photo credits.** The brief says to keep the footer as is, with photo credits still `TODO: Adam`, but also that markers never show on screen. The credit line is empty in config, carries a `TODO: Adam` comment, and is hidden until filled in.
+
+## Deleted in this update
+
+- **Components:** SpineBands, ChapterSection, BookPage, ClothBook, WorkGallery, WorkLightbox, HoverThumb, ConnectSection.
+- **Content files:** `content/chapters.ts` (copy.ts and work.ts were rewritten).
+- **Styles:** `assets/css/spines.css`, all `html.is-h` rules, the `--u`/`--band` tokens.
+- **Composable:** `useBook.ts` (replaced by `useSite.ts`).
+- **Removed from use:** GSAP ScrollTrigger and Flip.
+- **Images:** 37 old stock images, replaced by 6 new stand-ins.
+- **Logos:** Olympic rings, Tufts, Yale, UBC, Cognizant, and the typeset stand-in SVGs (Atimi, Techstars, Headstream, RTFKT, Jungle Scout). Typeset placeholders are now rendered by `LogoMark` instead of baked into files.
+- **Copy:** the "I love this business" intro, the crews passage, all anecdotes, the "Built with, built for" gallery and grid, chapter names, and "Booking 2027".
+
+## Performance (production build behind brotli, as Vercel serves it)
+
+| Category | Score |
+|---|---|
+| Performance | 97–98 |
+| Accessibility | 100 |
+| Best Practices | 100 |
+| SEO | 100 |
+
+Detail: FCP 0.8s, LCP about 2.4s (the loader hold), CLS 0.005.
