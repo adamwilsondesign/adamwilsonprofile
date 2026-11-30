@@ -2,9 +2,11 @@
 /**
  * Work: a sticky year rail beside role cards, newest first. The rail
  * highlights the role in view; clicking a year jumps to that role.
- * Each card: header line, summary, three stat callouts (Atimi: a list),
- * logo row, "Owned" pills, and a "More" toggle (button, aria-expanded,
- * animated height via grid rows).
+ * Each card is an editorial spread that alternates between two asymmetric
+ * compositions (photo left with an oversized headline beside it / text left
+ * with the photo dropped lower right): header line, summary, three stat
+ * callouts (Atimi: a list), logo row, "Owned" pills, and a "More" toggle
+ * (button, aria-expanded, animated height via grid rows).
  */
 import { onMounted, onBeforeUnmount, reactive, ref } from 'vue'
 import { roles } from '~/content/work'
@@ -61,50 +63,65 @@ onBeforeUnmount(() => offs.forEach((f) => f()))
         </nav>
 
         <ol class="roles">
-          <li v-for="r in roles" :id="`role-${r.id}`" :key="r.id" class="card" data-reveal="up">
-            <h3 class="card__head">
-              <span class="card__company">{{ r.company }}</span>
-              <span class="card__meta label">
-                <span>{{ r.role }}</span><template v-if="r.years"><span aria-hidden="true"> · </span><span>{{ r.years }}</span></template>
-              </span>
-            </h3>
-            <p class="card__summary">{{ r.summary }}</p>
+          <li
+            v-for="(r, idx) in roles"
+            :id="`role-${r.id}`"
+            :key="r.id"
+            class="card"
+            :class="idx % 2 === 0 ? 'is-a' : 'is-b'"
+          >
+            <figure class="card__fig" data-reveal="up">
+              <MediaImage :id="r.image" sizes="100vw lg:30vw" />
+              <figcaption class="card__cap label">{{ r.company }}<template v-if="r.years"> · {{ r.years }}</template></figcaption>
+            </figure>
 
-            <ul v-if="r.stats" class="stats">
+            <div class="card__text">
+              <h3 class="card__head">
+                <span class="card__company" data-reveal="title">{{ r.company }}</span>
+                <span class="card__meta label">
+                  <span>{{ r.role }}</span><template v-if="r.years"><span aria-hidden="true"> · </span><span>{{ r.years }}</span></template>
+                </span>
+              </h3>
+              <p class="card__summary" data-reveal="text">{{ r.summary }}</p>
+            </div>
+
+            <ul v-if="r.stats" class="stats" data-reveal="up">
               <li v-for="(st, i) in r.stats" :key="i" class="stat">
                 <span class="stat__value" data-count>{{ st.value }}</span>
                 <span v-if="st.label" class="stat__label">{{ st.label }}</span>
               </li>
             </ul>
-            <ul v-else-if="r.list" class="firsts">
-              <li v-for="(item, i) in r.list" :key="i">{{ item }}</li>
+            <ul v-else-if="r.list" class="firsts" data-reveal="up">
+              <li v-for="(item, i) in r.list" :key="i"><span class="firsts__n label" aria-hidden="true">{{ String(i + 1).padStart(2, '0') }}</span>{{ item }}</li>
             </ul>
 
-            <LogoRow class="card__logos" :slugs="r.logos" :size="34" :label="`${r.company} clients and partners`" />
+            <div class="card__foot">
+              <LogoRow class="card__logos" :slugs="r.logos" :size="34" :label="`${r.company} clients and partners`" />
 
-            <div v-if="r.owned" class="owned">
-              <span class="label owned__label">Owned</span>
-              <ul class="owned__list">
-                <li v-for="o in r.owned" :key="o" class="pill">{{ o }}</li>
-              </ul>
-            </div>
-
-            <template v-if="r.more">
-              <button
-                type="button"
-                class="more label"
-                :aria-expanded="!!open[r.id]"
-                :aria-controls="`more-${r.id}`"
-                @click="toggle(r.id)"
-              >
-                {{ open[r.id] ? 'Less' : 'More' }} <span class="more__icon" aria-hidden="true">{{ open[r.id] ? '−' : '+' }}</span>
-              </button>
-              <div :id="`more-${r.id}`" class="more__panel" :class="{ 'is-open': open[r.id] }" :inert="!open[r.id] || undefined">
-                <div class="more__inner">
-                  <p class="more__text">{{ r.more }}</p>
-                </div>
+              <div v-if="r.owned" class="owned">
+                <span class="label owned__label">Owned</span>
+                <ul class="owned__list">
+                  <li v-for="o in r.owned" :key="o" class="pill">{{ o }}</li>
+                </ul>
               </div>
-            </template>
+
+              <template v-if="r.more">
+                <button
+                  type="button"
+                  class="more label"
+                  :aria-expanded="!!open[r.id]"
+                  :aria-controls="`more-${r.id}`"
+                  @click="toggle(r.id)"
+                >
+                  {{ open[r.id] ? 'Less' : 'More' }} <span class="more__icon" aria-hidden="true">{{ open[r.id] ? '−' : '+' }}</span>
+                </button>
+                <div :id="`more-${r.id}`" class="more__panel" :class="{ 'is-open': open[r.id] }" :inert="!open[r.id] || undefined">
+                  <div class="more__inner">
+                    <p class="more__text">{{ r.more }}</p>
+                  </div>
+                </div>
+              </template>
+            </div>
           </li>
         </ol>
       </div>
@@ -121,8 +138,9 @@ onBeforeUnmount(() => offs.forEach((f) => f()))
 .work__title {
   font-family: var(--font-display);
   text-transform: uppercase;
-  font-size: clamp(56px, 9vw, 136px);
-  line-height: 0.9;
+  font-size: clamp(96px, 22vw, 360px);
+  line-height: 0.8;
+  margin-left: -0.04em;
   margin-bottom: clamp(40px, 6vw, 88px);
 }
 .work__layout {
@@ -169,7 +187,8 @@ onBeforeUnmount(() => offs.forEach((f) => f()))
   display: grid;
 }
 .card {
-  padding-block: 40px;
+  position: relative;
+  padding-block: 48px 56px;
   border-top: 1px solid var(--line);
   scroll-margin-top: calc(var(--header-h) + 64px);
 }
@@ -177,20 +196,37 @@ onBeforeUnmount(() => offs.forEach((f) => f()))
   border-top: 0;
   padding-top: 8px;
 }
+
+/* photo with a small caption, Root-style; alternates sides on mobile */
+.card__fig {
+  position: relative;
+  width: 78%;
+  margin: 0 0 28px;
+}
+.card.is-b .card__fig {
+  margin-left: auto;
+}
+.card__cap {
+  display: block;
+  margin-top: 10px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
 .card__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 16px;
-  margin-bottom: 14px;
+  display: block;
+  margin-bottom: 18px;
 }
 .card__company {
+  display: block;
   font-family: var(--font-display);
   text-transform: uppercase;
-  font-size: clamp(34px, 4.4vw, 60px);
-  line-height: 0.95;
+  /* sized so the longest name ("Technologies") fits its column */
+  font-size: clamp(42px, 5vw, 92px);
+  line-height: 0.86;
+  margin-bottom: 14px;
 }
 .card__meta {
+  display: block;
   color: var(--muted);
   letter-spacing: 0.04em;
 }
@@ -231,10 +267,16 @@ onBeforeUnmount(() => offs.forEach((f) => f()))
   border-top: 1px solid var(--line);
 }
 .firsts li {
-  padding: 12px 0;
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-items: baseline;
+  padding: 14px 0;
   border-bottom: 1px solid var(--line);
-  font-size: clamp(19px, 1.6vw, 23px);
-  line-height: 1.2;
+  font-size: clamp(22px, 2.2vw, 34px);
+  line-height: 1.1;
+}
+.firsts__n {
+  color: var(--muted);
 }
 .card__logos {
   margin-bottom: 28px;
@@ -348,8 +390,65 @@ onBeforeUnmount(() => offs.forEach((f) => f()))
     color: var(--ink);
   }
   .card {
-    padding-block: 64px;
+    padding-block: clamp(64px, 8vw, 120px);
     scroll-margin-top: calc(var(--header-h) + 32px);
+  }
+  /*
+   * Editorial spreads on a 12-column grid, alternating:
+   *  A: photo left (cols 1–5), text right (cols 6–12), headline set very large
+   *  B: text left (cols 1–7); the photo drops lower on the right (cols 8–12)
+   * Stats run the full width as big figures below both.
+   */
+  .card {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(16px, 2vw, 32px);
+    align-items: start;
+  }
+  .card__fig {
+    width: auto;
+    margin: 0;
+  }
+  .card.is-a .card__fig {
+    grid-column: 1 / 6;
+    grid-row: 1 / span 2;
+  }
+  .card.is-a .card__text {
+    grid-column: 6 / 13;
+    grid-row: 1;
+    padding-top: clamp(40px, 7vw, 120px);
+    padding-left: clamp(8px, 1.5vw, 24px);
+  }
+  .card.is-a .card__foot {
+    grid-column: 6 / 13;
+    grid-row: 2;
+    padding-left: clamp(8px, 1.5vw, 24px);
+    align-self: end;
+  }
+  .card.is-b .card__text {
+    grid-column: 1 / 8;
+    grid-row: 1;
+  }
+  .card.is-b .card__fig {
+    grid-column: 8 / 13;
+    grid-row: 1 / span 2;
+    margin-top: clamp(64px, 9vw, 160px);
+  }
+  .card.is-b .card__foot {
+    grid-column: 1 / 7;
+    grid-row: 2;
+  }
+  .card .stats,
+  .card .firsts {
+    grid-column: 1 / 13;
+    grid-row: 3;
+    margin: clamp(40px, 5vw, 72px) 0 0;
+  }
+  .card .stat__value {
+    font-size: clamp(40px, 3.8vw, 62px);
+  }
+  .card.is-b .firsts {
+    grid-column: 1 / 13;
   }
 }
 </style>

@@ -7,13 +7,13 @@ import { sideProjects } from '~/content/side-projects'
     <div class="wrap">
       <h2 id="side-title" class="side__title" data-reveal="title">Built on the side</h2>
       <ul class="side__grid">
-        <li v-for="p in sideProjects" :key="p.id" class="proj" data-reveal="up">
+        <li v-for="(p, i) in sideProjects" :key="p.id" class="proj" :class="`proj--${i}`" data-reveal="up">
           <div class="proj__img">
             <MediaImage :id="p.image" sizes="100vw md:33vw" />
           </div>
           <h3 class="proj__name">{{ p.name }}</h3>
           <p class="proj__stat">
-            <template v-for="(seg, i) in p.stat" :key="i"><strong v-if="seg.strong">{{ seg.text }}</strong><template v-else>{{ seg.text }}</template></template>
+            <template v-for="(seg, k) in p.stat" :key="k"><strong v-if="seg.strong">{{ seg.text }}</strong><template v-else>{{ seg.text }}</template></template>
           </p>
           <p class="proj__text">{{ p.text }}</p>
           <a v-if="p.href" :href="p.href" class="proj__link label" target="_blank" rel="noopener">
@@ -34,8 +34,9 @@ import { sideProjects } from '~/content/side-projects'
 .side__title {
   font-family: var(--font-display);
   text-transform: uppercase;
-  font-size: clamp(56px, 9vw, 136px);
-  line-height: 0.9;
+  font-size: clamp(56px, 10.5vw, 176px);
+  line-height: 0.86;
+  max-width: 9ch;
   margin-bottom: clamp(40px, 6vw, 88px);
 }
 .side__grid {
@@ -82,10 +83,34 @@ import { sideProjects } from '~/content/side-projects'
   background: var(--ink);
   color: var(--bg);
 }
+/*
+ * Uneven editorial layout on a 12-column grid: the first project leads large
+ * on the left, the second drops lower on the right, the third sits offset
+ * beneath, between them.
+ */
 @media (min-width: 900px) {
   .side__grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(28px, 3vw, 56px);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(16px, 2vw, 32px);
+    row-gap: 0;
+    align-items: start;
+  }
+  .proj--0 {
+    grid-column: 1 / 8;
+  }
+  .proj--0 .proj__name {
+    font-size: clamp(48px, 5.6vw, 92px);
+  }
+  .proj--1 {
+    grid-column: 9 / 13;
+    margin-top: clamp(120px, 16vw, 280px);
+  }
+  .proj--2 {
+    grid-column: 5 / 10;
+    margin-top: clamp(56px, 6vw, 104px);
+  }
+  .proj--2 .proj__img {
+    width: 82%;
   }
 }
 </style>

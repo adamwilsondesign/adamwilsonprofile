@@ -64,10 +64,12 @@ const rows2 = computed(() => split(2))
 .wall__title {
   font-family: var(--font-display);
   text-transform: uppercase;
-  font-size: clamp(44px, 8vw, 112px);
-  line-height: 0.92;
-  margin-bottom: clamp(48px, 7vw, 96px);
-  max-width: 12ch;
+  font-size: clamp(52px, 11vw, 190px);
+  line-height: 0.86;
+  margin-bottom: clamp(48px, 7vw, 104px);
+  max-width: 9ch;
+  margin-left: auto;
+  text-align: right;
 }
 .wall__rows {
   display: grid;

@@ -155,3 +155,19 @@ The Olympic rings file is deleted. The wall normalises logos by optical area and
 | SEO | 100 |
 
 Detail: FCP 0.8s, LCP about 2.4s (the loader hold), CLS 0.005.
+
+## Round 5: bringing the personality back (2026-11-30)
+
+Adam's feedback was that the rebuild had the right copy but felt like a template. He picked the dramatic hero and editorial layouts, and asked to replace the standard 50/50 splits with something more distinctive.
+
+- **Hero:** full-bleed photo, with ADAM / WILSON as giant letter-spaced columns running up both sides (across the top and bottom on mobile). They grow in letter by letter after the loader. This departs from the brief's "name left, portrait right" at Adam's request.
+- **Positioning:** the statement is set in staggered, indented lines nearly edge to edge, and the paragraph hangs off the right with its closing clause in italic. No two equal columns.
+- **Work cards** are editorial spreads alternating two asymmetric compositions on a 12-column grid:
+  - A: photo left, oversized headline right.
+  - B: text left, photo dropped lower on the right.
+  - Both have full-width stat figures. Each role has a new photo slot (`role-*` in `content/images.ts`, stock stand-ins). On mobile the photos alternate sides at 78% width.
+- **Section headlines are oversized:** WORK at 22vw, LET'S TALK. edge to edge, and "Those I've cooked with." right-aligned.
+- **Built on the side:** SKINNER leads large on the left, Lyminal drops lower on the right, and Plated sits offset beneath. No three equal cards.
+- **The chef part:** the photo runs wide (8 of 12 columns), the text panel overlaps its edge, and the pull quote breaks out large across the photo's foot.
+
+The copy is still verbatim and the no-chapters rule still stands. Lighthouse (production, brotli): Performance 95, Accessibility 100, Best Practices 100, SEO 100. CLS is 0.001. Speed index reflects the loader hold.

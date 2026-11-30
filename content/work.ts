@@ -21,6 +21,8 @@ export interface Role {
   /** label in the year rail; "—" when unknown */
   railYear: string
   summary: string
+  /** image id in content/images.ts */
+  image: string
   /** three callouts; Atimi uses `list` instead */
   stats?: [Stat, Stat, Stat]
   list?: string[]
@@ -32,6 +34,7 @@ export interface Role {
 export const roles: Role[] = [
   {
     id: 'lazer',
+    image: 'role-lazer',
     company: 'Lazer Technologies',
     role: 'Head of Product Design',
     years: '2026–now',
@@ -48,6 +51,7 @@ export const roles: Role[] = [
   },
   {
     id: 'polyform',
+    image: 'role-polyform',
     company: 'Polyform',
     role: 'Co-founder',
     years: '2020–2026',
@@ -64,6 +68,7 @@ export const roles: Role[] = [
   },
   {
     id: 'fnx',
+    image: 'role-fnx',
     company: 'FNX',
     role: 'Hire #2, Head of Product',
     years: '2018–2020',
@@ -80,6 +85,7 @@ export const roles: Role[] = [
   },
   {
     id: 'jungle-scout',
+    image: 'role-jungle-scout',
     company: 'Jungle Scout',
     role: 'Head of Product',
     years: '2017–2019',
@@ -96,6 +102,7 @@ export const roles: Role[] = [
   },
   {
     id: 'virtual-visions',
+    image: 'role-virtual-visions',
     company: 'Virtual Visions',
     role: 'Product, hardware and software lead',
     // TODO: Adam: years for Virtual Visions (header line and year rail)
@@ -112,6 +119,7 @@ export const roles: Role[] = [
   },
   {
     id: 'momentus',
+    image: 'role-momentus',
     company: 'Momentus',
     role: 'Founding designer',
     years: '2012–2015',
@@ -128,6 +136,7 @@ export const roles: Role[] = [
   },
   {
     id: 'atimi',
+    image: 'role-atimi',
     company: 'Atimi',
     role: 'Director of Product Design',
     years: '2010–2012',

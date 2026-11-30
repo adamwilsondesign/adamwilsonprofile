@@ -45,15 +45,15 @@ onMounted(async () => {
   s.init()
   // Hide the hero type while the loader still covers it, so it can rise in
   if (!s.state.reduced) {
-    gsap.set('[data-hero-char]', { yPercent: 105, opacity: 0 })
+    gsap.set('[data-hero-char]', { scaleY: 0, transformOrigin: '50% 100%' })
     gsap.set('[data-hero-fade]', { autoAlpha: 0, y: 12 })
-    gsap.set('[data-hero-portrait]', { clipPath: 'inset(100% 0 0 0)' })
   }
   await s.whenReady()
   if (!s.state.reduced) {
-    gsap.to('[data-hero-char]', { yPercent: 0, opacity: 1, duration: 1.4, ease: 'expo.out', stagger: 0.045, delay: 0.1 })
+    // the name grows up out of the photo, letter by letter
+    gsap.to('[data-hero-char]', { scaleY: 1, duration: 1.6, ease: 'expo.out', stagger: 0.07, delay: 0.15 })
+    gsap.fromTo('[data-hero-bg]', { scale: 1.16 }, { scale: 1, duration: 2.4, ease: 'expo.out' })
     gsap.to('[data-hero-fade]', { autoAlpha: 1, y: 0, duration: 1.2, ease: 'expo.out', delay: 0.6, stagger: 0.08 })
-    gsap.to('[data-hero-portrait]', { clipPath: 'inset(0% 0 0 0)', duration: 1.6, ease: 'expo.inOut', delay: 0.15 })
   }
   initReveals()
 })

@@ -18,7 +18,15 @@ export interface ImageEntry {
 }
 
 const list: ImageEntry[] = [
-  { id: 'hero-portrait', alt: 'Portrait of Adam Wilson', ratio: [4, 5], note: 'Portrait, Adam, present day, restrained editorial light.' },
+  { id: 'hero', alt: 'Portrait of Adam Wilson', ratio: [16, 10], note: 'Portrait, Adam, present day, restrained editorial light. Wide, full-bleed framing with room for the name either side.' },
+  // Work timeline: one image per role
+  { id: 'role-lazer', alt: 'Lazer Technologies team at work', ratio: [4, 5], note: 'Lazer: a working session with a client team, candid.' },
+  { id: 'role-polyform', alt: 'Live AR broadcast production', ratio: [3, 2], note: 'Polyform: Red Bull Rampage AR broadcast, still or behind the scenes.' },
+  { id: 'role-fnx', alt: 'FNX 3D garment work', ratio: [4, 5], note: 'FNX: 3D garment pipeline render.' },
+  { id: 'role-jungle-scout', alt: 'Jungle Scout product', ratio: [3, 2], note: 'Jungle Scout: the platform on screen.' },
+  { id: 'role-virtual-visions', alt: 'Virtual Visions hardware in a store', ratio: [4, 5], note: 'Virtual Visions: devices in a Fortune 500 store.' },
+  { id: 'role-momentus', alt: 'Momentus R&D work', ratio: [3, 2], note: 'Momentus: R&D prototype or VR work.' },
+  { id: 'role-atimi', alt: 'Early wearable and app work at Atimi', ratio: [4, 5], note: 'Atimi: the first mass-market wearable, or an early app.' },
   { id: 'chef-line', alt: 'A cook in chef whites on the line, early 2000s', ratio: [4, 5], note: 'Disposable camera, early 2000s, chef whites, on the line.' },
   { id: 'side-skinner', alt: 'SKINNER counter-surveillance clothing', ratio: [4, 3], note: 'SKINNER jacket product shot.' },
   { id: 'side-lyminal', alt: 'Robbie, a small AI device built by Lyminal', ratio: [4, 3], note: 'Lyminal: the Robbie device.' },

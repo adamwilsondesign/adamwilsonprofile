@@ -20,9 +20,9 @@ import { mentorshipLogos } from '~/content/logos'
   color: var(--ink);
 }
 .mentor__line {
-  font-size: clamp(24px, 2.6vw, 38px);
-  line-height: 1.2;
-  max-width: 34ch;
+  font-size: clamp(28px, 3.8vw, 60px);
+  line-height: 1.08;
+  max-width: 26ch;
   margin-bottom: clamp(36px, 4vw, 56px);
 }
 .mentor__line strong {

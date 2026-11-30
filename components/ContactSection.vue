@@ -59,8 +59,10 @@ const paths = computed(() => contactPaths.filter((p) => !p.flag || config.public
 .contact__title {
   font-family: var(--font-display);
   text-transform: uppercase;
-  font-size: clamp(72px, 15vw, 240px);
-  line-height: 0.86;
+  font-size: clamp(60px, 15.2vw, 260px);
+  line-height: 0.8;
+  margin-left: -0.04em;
+  white-space: nowrap;
   margin-bottom: clamp(36px, 4vw, 56px);
 }
 .contact__paths {
